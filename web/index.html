@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Read</title>
+<meta name="description" content="Reviews a vendor's contract against the Zycus playbook and asks a person about anything it cannot prove.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#findings">Skip to the findings</a>
+
+<header>
+  <div class="brand">
+    <h1>Second Read</h1>
+    <p>Edits only what it can prove, and asks you about the rest.</p>
+  </div>
+  <form id="controls">
+    <div class="field">
+      <label for="source">Contract</label>
+      <select id="source"></select>
+    </div>
+    <div class="field">
+      <label for="role">Zycus is the</label>
+      <select id="role"><option>Customer</option><option>Vendor</option></select>
+    </div>
+    <button type="submit" id="review" class="primary">Review contract</button>
+    <div id="upload" class="wide" hidden>
+      <label for="file">Word file (.docx, up to 2 MB)</label>
+      <input type="file" id="file" accept=".docx">
+    </div>
+    <div id="paste" class="wide" hidden>
+      <label for="text">Contract text</label>
+      <textarea id="text" rows="7"></textarea>
+    </div>
+    <p id="privacy" class="wide quiet" hidden>The text is sent to Google and Groq for review. Do not use a confidential contract.</p>
+  </form>
+</header>
+
+<main>
+  <div id="alert" role="alert"></div>
+  <p id="status" role="status"></p>
+  <ul id="notices"></ul>
+
+  <section id="progress" aria-labelledby="progress-title" hidden>
+    <h2 id="progress-title">Reviewing the contract</h2>
+    <p class="quiet">This usually takes 10 to 30 seconds.</p>
+    <ol id="steps" aria-live="polite"></ol>
+  </section>
+
+  <div id="results" hidden>
+    <div id="counts" role="group" aria-label="Show findings by result"></div>
+    <nav id="jump" aria-label="On this page"><a href="#contract">Contract</a> <a href="#findings">Findings</a></nav>
+    <div id="panes">
+      <section id="contract" aria-labelledby="contract-title" tabindex="-1">
+        <h2 id="contract-title">The contract</h2>
+        <div id="clauses"></div>
+      </section>
+      <section id="findings" aria-labelledby="findings-title" tabindex="-1">
+        <h2 id="findings-title">Findings</h2>
+        <p id="filter-note" hidden></p>
+        <div id="cards"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="bar" hidden>
+  <p id="decided" role="status"></p>
+  <p id="bar-note" role="alert"></p>
+  <button type="button" id="download" class="primary">Download Word file</button>
+</footer>
+<noscript><p>Second Read needs JavaScript.</p></noscript>
+</body>
+</html>

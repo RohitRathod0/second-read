@@ -7,19 +7,38 @@ Built for Track B of the Zycus Product Intern assignment.
 ## Run it
 
 ```
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 cp .env.example .env      # add your Gemini and Groq keys
 python llm.py             # tests both keys
-streamlit run app.py
+uvicorn server:app --reload
 ```
+
+Then open http://127.0.0.1:8000.
 
 Other commands:
 
 ```
 python run.py samples/northwind.txt          # review in the terminal
-python run.py samples/northwind.txt --save   # also keep it as the app's backup run
+python run.py samples/northwind.txt --save   # also keep it as the app's saved run
 python -m pytest                             # scripted replies, no tokens used
 ```
+
+## Put it on Vercel
+
+Import this repo as one project. `server.py` holds the FastAPI app and also serves the page, so there is no build step. Add `GEMINI_API_KEY` and `GROQ_API_KEY` as environment variables. The app writes nothing to disk.
+
+- A review runs inside one request and streams its progress. If Gemini is very slow, the review can hit Vercel's time limit for a function and stop with an error.
+- The limit of 20 live reviews a day is approximate on Vercel. Each running copy of the server counts for itself, and the count is lost when a copy restarts. For a firm cap, set spending limits with Google and Groq.
+
+## Results with real models
+
+One saved run of each sample, kept as the models produced it. The page shows these runs.
+
+| Sample | Ready | Escalate | Needs your call | Meets | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Northwind | 2 | 3 | 6 | 0 | Two of the six cards overlap a rule finding in the same clause |
+| Fully compliant | 0 | 0 | 1 | 7 | No edits, as hoped. The one card is a false alarm: it flags a data clause that is fine for Zycus |
+| Vague wording | 0 | 0 | 8 | 0 | Nothing was approved. It still drafts wording for a person to consider. One card is a term the reviewer did not quote under any rule: "Vendor may retain insights" |
 
 ## How it works
 
@@ -32,9 +51,9 @@ python -m pytest                             # scripted replies, no tokens used
 | 5. Second opinion, Groq | `agents.py` | Judges original clauses and our edits, shuffled and unlabelled |
 | 6. Gate | `checks.py` | Five checks in plain code decide what happens to each finding |
 
-`pipeline.py` connects the steps. `llm.py` holds the setup for both providers. If the Gemini model stays busy after two retries, that step restarts once on a second Gemini model. The result shows which model was used.
+`pipeline.py` connects the steps. `server.py` serves them, and `web/` is the page. `llm.py` holds the setup for both providers. If the Gemini model stays busy after two retries, that step restarts once on a second Gemini model. The result shows which model was used.
 
-The app opens on a saved run of the Northwind sample, so looking at it uses no tokens. Live reviews are limited to 20 a day across all visitors. The count also resets when the app restarts.
+The page opens on the saved Northwind run, so looking at it uses no tokens. When a term no rule covers overlaps a rule finding, the page shows it as "Also check in this clause" with no edit box. The page and the server both refuse two edits to the same words.
 
 ## How it decides
 
@@ -69,8 +88,8 @@ The rule text is Zycus's own. The `authority`, `limit`, `question`, `applies_if`
 ## Limits
 
 - The gap check can miss terms. It caught both uncovered terms in the saved Northwind run, but earlier versions missed one or both. Read the whole contract, not only the findings.
-- It can also show one problem twice. In the saved run, data ownership and governing law each have a second card.
-- Reads .docx files and pasted text. No PDFs, and no text inside tables.
+- It can also raise a false alarm or show one problem twice, as in the saved runs above.
+- Reads .docx files up to 2 MB and pasted text. No PDFs, and no text inside tables.
 - Refuses files that already have tracked changes.
 - Contract text is sent to Google and Groq, so do not upload confidential contracts.
 - Not legal advice.

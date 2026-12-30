@@ -1,0 +1,311 @@
+{
+ "role": "Customer",
+ "clauses": [
+  {
+   "id": "0",
+   "title": "Opening",
+   "text": "VENDOR SERVICES AGREEMENT\nThis Vendor Services Agreement (\"Agreement\") is entered into between Northwind Vendor Solutions Pvt. Ltd. (\"Vendor\") and Zycus Inc. (\"Customer\")."
+  },
+  {
+   "id": "1",
+   "title": "Term and Termination",
+   "text": "1. Term and Termination. This Agreement renews automatically each year unless a party gives timely notice. Either party may terminate for convenience upon reasonable notice."
+  },
+  {
+   "id": "2",
+   "title": "Fees and Payment",
+   "text": "2. Fees and Payment. Customer shall pay invoices promptly."
+  },
+  {
+   "id": "3",
+   "title": "Limitation of Liability",
+   "text": "3. Limitation of Liability. Each party's liability shall be limited to a commercially reasonable amount."
+  },
+  {
+   "id": "4",
+   "title": "Indemnification",
+   "text": "4. Indemnification. The parties shall indemnify each other where appropriate."
+  },
+  {
+   "id": "5",
+   "title": "Data Ownership",
+   "text": "5. Data Ownership. Data shall be owned by the party entitled to it. Vendor may retain insights."
+  },
+  {
+   "id": "6",
+   "title": "Governing Law",
+   "text": "6. Governing Law. This Agreement shall be governed by the applicable law."
+  },
+  {
+   "id": "7",
+   "title": "General",
+   "text": "7. General. This Agreement constitutes the entire agreement between the parties."
+  }
+ ],
+ "findings": [
+  {
+   "id": "F1",
+   "clause_id": "1",
+   "rule_id": "auto_renewal",
+   "title": "Auto-renewal",
+   "quote": "This Agreement renews automatically each year unless a party gives timely notice.",
+   "replacement": "This Agreement renews automatically each year unless a party gives at least 30 days' prior written notice of non-renewal, and such renewal shall be cancellable without penalty.",
+   "verdict": "unclear",
+   "reason": "The auto-renewal clause does not specify a required notice period before renewal.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": false,
+     "note": "The contract wording or the rule is not clear enough to decide"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": false,
+     "note": "The contract gives no number to compare"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": false,
+     "note": "It said breach, not unclear"
+    }
+   ],
+   "route": "needs_call",
+   "why_route": "The contract wording or the rule is not clear enough to decide"
+  },
+  {
+   "id": "F2",
+   "clause_id": "1",
+   "rule_id": "termination_notice",
+   "title": "Termination notice",
+   "quote": "Either party may terminate for convenience upon reasonable notice.",
+   "replacement": "Either party may terminate for convenience upon at least 30 days' written notice.",
+   "verdict": "unclear",
+   "reason": "Reasonable notice is vague and does not guarantee the required 30 days notice.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": false,
+     "note": "The contract wording or the rule is not clear enough to decide"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": false,
+     "note": "The contract gives no number to compare"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": false,
+     "note": "It said breach, not unclear"
+    }
+   ],
+   "route": "needs_call",
+   "why_route": "The contract wording or the rule is not clear enough to decide"
+  },
+  {
+   "id": "F3",
+   "clause_id": "2",
+   "rule_id": "payment_terms",
+   "title": "Payment terms",
+   "quote": "Customer shall pay invoices promptly.",
+   "replacement": "Customer shall pay invoices within 30 days of receipt.",
+   "verdict": "unclear",
+   "reason": "The payment terms do not specify a concrete timeframe like Net 30.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": false,
+     "note": "The contract wording or the rule is not clear enough to decide"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": false,
+     "note": "The contract gives no number to compare"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said unclear"
+    }
+   ],
+   "route": "needs_call",
+   "why_route": "The contract wording or the rule is not clear enough to decide"
+  },
+  {
+   "id": "F4",
+   "clause_id": "3",
+   "rule_id": "liability_cap",
+   "title": "Liability cap",
+   "quote": "Each party's liability shall be limited to a commercially reasonable amount.",
+   "replacement": "Each party's liability shall be limited to 12 months of fees paid under the agreement.",
+   "verdict": "unclear",
+   "reason": "A commercially reasonable amount is vague and does not define a clear 12-month fee cap.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": false,
+     "note": "The contract wording or the rule is not clear enough to decide"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": false,
+     "note": "The contract gives no number to compare"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": false,
+     "note": "It said breach, not unclear"
+    }
+   ],
+   "route": "needs_call",
+   "why_route": "The contract wording or the rule is not clear enough to decide"
+  },
+  {
+   "id": "F5",
+   "clause_id": "4",
+   "rule_id": "indemnification",
+   "title": "Indemnification",
+   "quote": "The parties shall indemnify each other where appropriate.",
+   "replacement": "The parties shall mutually indemnify each other.",
+   "verdict": "unclear",
+   "reason": "Where appropriate is vague and does not provide clear mutual indemnification standards.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": false,
+     "note": "The contract wording or the rule is not clear enough to decide"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": null,
+     "note": "This rule has no number"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": false,
+     "note": "It said compliant, not unclear"
+    }
+   ],
+   "route": "needs_call",
+   "why_route": "The contract wording or the rule is not clear enough to decide"
+  },
+  {
+   "id": "F6",
+   "clause_id": "5",
+   "rule_id": "data_ownership",
+   "title": "Data ownership",
+   "quote": "Data shall be owned by the party entitled to it.",
+   "replacement": "All data processed under the agreement remains the property of Zycus.",
+   "verdict": "unclear",
+   "reason": "The clause fails to explicitly state that all data remains Zycus's property.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": false,
+     "note": "The contract wording or the rule is not clear enough to decide"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": null,
+     "note": "This rule has no number"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": false,
+     "note": "It said breach, not unclear"
+    }
+   ],
+   "route": "needs_call",
+   "why_route": "The contract wording or the rule is not clear enough to decide"
+  },
+  {
+   "id": "F7",
+   "clause_id": "6",
+   "rule_id": "governing_law",
+   "title": "Governing law",
+   "quote": "This Agreement shall be governed by the applicable law.",
+   "replacement": "This Agreement shall be governed by the laws of [JURISDICTION].",
+   "verdict": "unclear",
+   "reason": "The governing law is vague rather than specifying a neutral or Zycus-favorable jurisdiction.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": false,
+     "note": "The contract wording or the rule is not clear enough to decide"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": null,
+     "note": "This rule has no number"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said unclear"
+    }
+   ],
+   "route": "needs_call",
+   "why_route": "The contract wording or the rule is not clear enough to decide"
+  },
+  {
+   "id": "F8",
+   "clause_id": "5",
+   "rule_id": null,
+   "title": "Not checked against a rule",
+   "quote": "Vendor may retain insights.",
+   "replacement": "",
+   "verdict": "no_rule",
+   "reason": "It allows the vendor to retain data insights, which compromises full Zycus data ownership.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    }
+   ],
+   "route": "needs_call",
+   "why_route": "The agent linked this to the Data ownership rule but did not review these words under it"
+  }
+ ],
+ "models": {
+  "main": "gemini / gemini-3.5-flash-lite",
+  "check": "groq / openai/gpt-oss-120b"
+ },
+ "warnings": [],
+ "seconds": 16.2,
+ "created": "30 Dec 2026, 15:12"
+}

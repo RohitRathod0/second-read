@@ -1,0 +1,316 @@
+{
+ "role": "Customer",
+ "clauses": [
+  {
+   "id": "0",
+   "title": "Opening",
+   "text": "VENDOR SERVICES AGREEMENT\nThis Vendor Services Agreement (\"Agreement\") is entered into between Northwind Vendor Solutions Pvt. Ltd. (\"Vendor\") and Zycus Inc. (\"Customer\")."
+  },
+  {
+   "id": "1",
+   "title": "Term and Termination",
+   "text": "1. Term and Termination. This Agreement shall commence on the Effective Date and continue for an initial term of 12 months, automatically renewing for successive 12-month terms unless either party provides written notice of non-renewal at least 30 days prior to the end of the then-current term, which either party may do without penalty. Either party may terminate for convenience upon 30 days' written notice."
+  },
+  {
+   "id": "2",
+   "title": "Fees and Payment",
+   "text": "2. Fees and Payment. Customer shall pay all undisputed invoiced amounts within 45 days of receipt."
+  },
+  {
+   "id": "3",
+   "title": "Limitation of Liability",
+   "text": "3. Limitation of Liability. Each party's total liability under this Agreement shall not exceed the fees paid by Customer in the twelve (12) months preceding the claim."
+  },
+  {
+   "id": "4",
+   "title": "Indemnification",
+   "text": "4. Indemnification. Each party shall indemnify, defend, and hold harmless the other party from and against third-party claims arising out of the indemnifying party's breach of this Agreement or negligence."
+  },
+  {
+   "id": "5",
+   "title": "Data Ownership",
+   "text": "5. Data Ownership. All data processed under this Agreement remains the property of Customer. Vendor may use such data only to provide the services to Customer."
+  },
+  {
+   "id": "6",
+   "title": "Governing Law",
+   "text": "6. Governing Law. This Agreement shall be governed by the laws of a neutral jurisdiction, being Singapore, which is the home jurisdiction of neither party."
+  },
+  {
+   "id": "7",
+   "title": "Confidentiality",
+   "text": "7. Confidentiality. Each party agrees to maintain the confidentiality of the other party's confidential information using reasonable care."
+  },
+  {
+   "id": "8",
+   "title": "General",
+   "text": "8. General. This Agreement constitutes the entire agreement between the parties and supersedes all prior negotiations, understandings, and agreements."
+  }
+ ],
+ "findings": [
+  {
+   "id": "F1",
+   "clause_id": "1",
+   "rule_id": "auto_renewal",
+   "title": "Auto-renewal",
+   "quote": "automatically renewing for successive 12-month terms unless either party provides written notice of non-renewal at least 30 days prior to the end of the then-current term, which either party may do without penalty.",
+   "replacement": "",
+   "verdict": "compliant",
+   "reason": "The auto-renewal requires at least 30 days' notice and allows cancellation without penalty, which complies with the playbook.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": true,
+     "note": "One rule applies and its meaning is clear"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": true,
+     "note": "30 meets the minimum of 30"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said compliant"
+    }
+   ],
+   "route": "meets",
+   "why_route": "The auto-renewal requires at least 30 days' notice and allows cancellation without penalty, which complies with the playbook."
+  },
+  {
+   "id": "F2",
+   "clause_id": "1",
+   "rule_id": "termination_notice",
+   "title": "Termination notice",
+   "quote": "Either party may terminate for convenience upon 30 days' written notice.",
+   "replacement": "",
+   "verdict": "compliant",
+   "reason": "Termination for convenience requires 30 days' written notice, which meets the 30-day minimum requirement.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": true,
+     "note": "One rule applies and its meaning is clear"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": true,
+     "note": "30 meets the minimum of 30"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said compliant"
+    }
+   ],
+   "route": "meets",
+   "why_route": "Termination for convenience requires 30 days' written notice, which meets the 30-day minimum requirement."
+  },
+  {
+   "id": "F3",
+   "clause_id": "2",
+   "rule_id": "payment_terms",
+   "title": "Payment terms",
+   "quote": "Customer shall pay all undisputed invoiced amounts within 45 days of receipt.",
+   "replacement": "",
+   "verdict": "compliant",
+   "reason": "Payment terms are Net 45, which is longer than 30 days and complies with the playbook.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": true,
+     "note": "One rule applies and its meaning is clear"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": true,
+     "note": "45 meets the minimum of 30"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said compliant"
+    }
+   ],
+   "route": "meets",
+   "why_route": "Payment terms are Net 45, which is longer than 30 days and complies with the playbook."
+  },
+  {
+   "id": "F4",
+   "clause_id": "3",
+   "rule_id": "liability_cap",
+   "title": "Liability cap",
+   "quote": "Each party's total liability under this Agreement shall not exceed the fees paid by Customer in the twelve (12) months preceding the claim.",
+   "replacement": "",
+   "verdict": "compliant",
+   "reason": "The mutual liability cap is limited to 12 months of fees, which meets the playbook rule.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": true,
+     "note": "One rule applies and its meaning is clear"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": true,
+     "note": "12 meets the maximum of 12"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said compliant"
+    }
+   ],
+   "route": "meets",
+   "why_route": "The mutual liability cap is limited to 12 months of fees, which meets the playbook rule."
+  },
+  {
+   "id": "F5",
+   "clause_id": "4",
+   "rule_id": "indemnification",
+   "title": "Indemnification",
+   "quote": "Each party shall indemnify, defend, and hold harmless the other party from and against third-party claims arising out of the indemnifying party's breach of this Agreement or negligence.",
+   "replacement": "",
+   "verdict": "compliant",
+   "reason": "Indemnification obligations are mutual for both parties.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": true,
+     "note": "One rule applies and its meaning is clear"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": null,
+     "note": "This rule has no number"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said compliant"
+    }
+   ],
+   "route": "meets",
+   "why_route": "Indemnification obligations are mutual for both parties."
+  },
+  {
+   "id": "F6",
+   "clause_id": "5",
+   "rule_id": "data_ownership",
+   "title": "Data ownership",
+   "quote": "All data processed under this Agreement remains the property of Customer.",
+   "replacement": "",
+   "verdict": "compliant",
+   "reason": "All data processed remains the property of Customer (Zycus).",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": true,
+     "note": "One rule applies and its meaning is clear"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": null,
+     "note": "This rule has no number"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said compliant"
+    }
+   ],
+   "route": "meets",
+   "why_route": "All data processed remains the property of Customer (Zycus)."
+  },
+  {
+   "id": "F7",
+   "clause_id": "6",
+   "rule_id": "governing_law",
+   "title": "Governing law",
+   "quote": "This Agreement shall be governed by the laws of a neutral jurisdiction, being Singapore, which is the home jurisdiction of neither party.",
+   "replacement": "",
+   "verdict": "compliant",
+   "reason": "Governing law is set to Singapore, which is a neutral jurisdiction for both parties.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": true,
+     "note": "One rule applies and its meaning is clear"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": null,
+     "note": "This rule has no number"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said compliant"
+    }
+   ],
+   "route": "meets",
+   "why_route": "Governing law is set to Singapore, which is a neutral jurisdiction for both parties."
+  },
+  {
+   "id": "F8",
+   "clause_id": "5",
+   "rule_id": null,
+   "title": "Not checked against a rule",
+   "quote": "All data processed under this Agreement remains the property of Customer. Vendor may use such data only to provide the services to Customer.",
+   "replacement": "",
+   "verdict": "no_rule",
+   "reason": "Ensures all processed data remains the property of Customer.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    }
+   ],
+   "route": "needs_call",
+   "why_route": "The agent linked this to the Data ownership rule but did not review these words under it"
+  }
+ ],
+ "models": {
+  "main": "gemini / gemini-3.5-flash-lite",
+  "check": "groq / openai/gpt-oss-120b"
+ },
+ "warnings": [],
+ "seconds": 18.3,
+ "created": "30 Dec 2026, 15:12"
+}
