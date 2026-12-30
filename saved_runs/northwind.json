@@ -1,0 +1,327 @@
+{
+ "role": "Customer",
+ "clauses": [
+  {
+   "id": "0",
+   "title": "Opening",
+   "text": "VENDOR SERVICES AGREEMENT\nThis Vendor Services Agreement (\"Agreement\") is entered into between Northwind Vendor Solutions Pvt. Ltd. (\"Vendor\") and Zycus Inc. (\"Customer\")."
+  },
+  {
+   "id": "1",
+   "title": "Term and Termination",
+   "text": "1. Term and Termination. This Agreement shall commence on the Effective Date and continue for an initial term of 12 months, automatically renewing for successive 12-month terms unless either party provides written notice of non-renewal at least 10 days prior to the end of the then-current term. Either party may terminate for convenience upon 7 days' written notice."
+  },
+  {
+   "id": "2",
+   "title": "Fees and Payment",
+   "text": "2. Fees and Payment. Customer shall pay all invoiced amounts within 15 days of receipt. Late payments shall accrue interest at 2% per month."
+  },
+  {
+   "id": "3",
+   "title": "Limitation of Liability",
+   "text": "3. Limitation of Liability. VENDOR'S TOTAL LIABILITY UNDER THIS AGREEMENT, WHETHER IN CONTRACT, TORT, OR OTHERWISE, SHALL NOT EXCEED THE FEES PAID BY CUSTOMER IN THE THREE (3) MONTHS PRECEDING THE CLAIM. IN NO EVENT SHALL VENDOR BE LIABLE FOR ANY INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES."
+  },
+  {
+   "id": "4",
+   "title": "Indemnification",
+   "text": "4. Indemnification. Customer shall indemnify, defend, and hold harmless Vendor from and against any and all claims, damages, liabilities, and expenses arising out of Customer's use of the services. Vendor shall have no indemnification obligations to Customer under this Agreement."
+  },
+  {
+   "id": "5",
+   "title": "Data Ownership",
+   "text": "5. Data Ownership. All data, insights, and derivative works generated through Vendor's platform in connection with the services shall be owned by Vendor, and Vendor may use such data to improve its products and services generally."
+  },
+  {
+   "id": "6",
+   "title": "Governing Law",
+   "text": "6. Governing Law. This Agreement shall be governed by and construed in accordance with the laws of the jurisdiction in which Vendor's headquarters is located, and the parties consent to exclusive jurisdiction of the courts located there."
+  },
+  {
+   "id": "7",
+   "title": "Confidentiality",
+   "text": "7. Confidentiality. Each party agrees to maintain the confidentiality of the other party's confidential information using reasonable care."
+  },
+  {
+   "id": "8",
+   "title": "General",
+   "text": "8. General. This Agreement constitutes the entire agreement between the parties and supersedes all prior negotiations, understandings, and agreements."
+  }
+ ],
+ "findings": [
+  {
+   "id": "F1",
+   "clause_id": "1",
+   "rule_id": "auto_renewal",
+   "title": "Auto-renewal",
+   "quote": "automatically renewing for successive 12-month terms unless either party provides written notice of non-renewal at least 10 days prior to the end of the then-current term.",
+   "replacement": "automatically renewing for successive 12-month terms unless either party provides written notice of non-renewal at least 30 days prior to the end of the then-current term",
+   "verdict": "breach",
+   "reason": "The auto-renewal notice period of 10 days is shorter than the required 30 days.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": true,
+     "note": "One rule applies and its meaning is clear"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": true,
+     "note": "10 breaks the minimum of 30"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said breach"
+    },
+    {
+     "name": "Edit fixes the problem",
+     "passed": true,
+     "note": "The new wording meets the rule"
+    }
+   ],
+   "route": "ready",
+   "why_route": "All checks passed and this is a routine rule"
+  },
+  {
+   "id": "F2",
+   "clause_id": "1",
+   "rule_id": "termination_notice",
+   "title": "Termination notice",
+   "quote": "Either party may terminate for convenience upon 7 days' written notice.",
+   "replacement": "Either party may terminate for convenience upon 30 days' written notice.",
+   "verdict": "breach",
+   "reason": "The termination for convenience notice of 7 days is shorter than the required 30 days.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": true,
+     "note": "One rule applies and its meaning is clear"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": true,
+     "note": "7 breaks the minimum of 30"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said breach"
+    },
+    {
+     "name": "Edit fixes the problem",
+     "passed": true,
+     "note": "The new wording meets the rule"
+    }
+   ],
+   "route": "ready",
+   "why_route": "All checks passed and this is a routine rule"
+  },
+  {
+   "id": "F3",
+   "clause_id": "2",
+   "rule_id": "payment_terms",
+   "title": "Payment terms",
+   "quote": "Customer shall pay all invoiced amounts within 15 days of receipt.",
+   "replacement": "Customer shall pay all invoiced amounts within 30 days of receipt.",
+   "verdict": "breach",
+   "reason": "The payment terms of 15 days are shorter than the required Net 30.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": true,
+     "note": "One rule applies and its meaning is clear"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": true,
+     "note": "15 breaks the minimum of 30"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said breach"
+    },
+    {
+     "name": "Edit fixes the problem",
+     "passed": true,
+     "note": "The new wording meets the rule"
+    }
+   ],
+   "route": "escalate",
+   "why_route": "All checks passed, but this rule needs senior approval"
+  },
+  {
+   "id": "F4",
+   "clause_id": "3",
+   "rule_id": "liability_cap",
+   "title": "Liability cap",
+   "quote": "VENDOR'S TOTAL LIABILITY UNDER THIS AGREEMENT, WHETHER IN CONTRACT, TORT, OR OTHERWISE, SHALL NOT EXCEED THE FEES PAID BY CUSTOMER IN THE THREE (3) MONTHS PRECEDING THE CLAIM.",
+   "replacement": "",
+   "verdict": "compliant",
+   "reason": "Vendor's liability cap of 3 months meets the requirement of not exceeding 12 months.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": true,
+     "note": "One rule applies and its meaning is clear"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": true,
+     "note": "3 meets the maximum of 12"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said compliant"
+    }
+   ],
+   "route": "meets",
+   "why_route": "Vendor's liability cap of 3 months meets the requirement of not exceeding 12 months."
+  },
+  {
+   "id": "F5",
+   "clause_id": "4",
+   "rule_id": "indemnification",
+   "title": "Indemnification",
+   "quote": "Customer shall indemnify, defend, and hold harmless Vendor from and against any and all claims, damages, liabilities, and expenses arising out of Customer's use of the services. Vendor shall have no indemnification obligations to Customer under this Agreement.",
+   "replacement": "Each party shall indemnify, defend, and hold harmless the other party from and against any and all claims, damages, liabilities, and expenses arising out of its breach of this Agreement or willful misconduct.",
+   "verdict": "breach",
+   "reason": "The indemnification obligation is entirely one-sided in favor of the vendor instead of being mutual.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": true,
+     "note": "One rule applies and its meaning is clear"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": null,
+     "note": "This rule has no number"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said breach"
+    },
+    {
+     "name": "Edit fixes the problem",
+     "passed": true,
+     "note": "The new wording meets the rule"
+    }
+   ],
+   "route": "escalate",
+   "why_route": "All checks passed, but this rule needs senior approval"
+  },
+  {
+   "id": "F6",
+   "clause_id": "5",
+   "rule_id": "data_ownership",
+   "title": "Data ownership",
+   "quote": "All data, insights, and derivative works generated through Vendor's platform in connection with the services shall be owned by Vendor",
+   "replacement": "All data, insights, and derivative works generated through Vendor's platform in connection with the services shall be owned by Customer",
+   "verdict": "breach",
+   "reason": "Data ownership is assigned to the vendor rather than Zycus.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": true,
+     "note": "One rule applies and its meaning is clear"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": null,
+     "note": "This rule has no number"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said breach"
+    },
+    {
+     "name": "Edit fixes the problem",
+     "passed": true,
+     "note": "The new wording meets the rule"
+    }
+   ],
+   "route": "escalate",
+   "why_route": "All checks passed, but this rule needs senior approval"
+  },
+  {
+   "id": "F7",
+   "clause_id": "6",
+   "rule_id": "governing_law",
+   "title": "Governing law",
+   "quote": "governed by and construed in accordance with the laws of the jurisdiction in which Vendor's headquarters is located",
+   "replacement": "governed by and construed in accordance with the laws of [JURISDICTION]",
+   "verdict": "breach",
+   "reason": "Governing law is set to the vendor's home jurisdiction rather than a neutral or Zycus-favorable one.",
+   "checks": [
+    {
+     "name": "Quote is in the contract",
+     "passed": true,
+     "note": "Found word for word"
+    },
+    {
+     "name": "Rule clearly applies",
+     "passed": true,
+     "note": "One rule applies and its meaning is clear"
+    },
+    {
+     "name": "Code agrees on the number",
+     "passed": null,
+     "note": "This rule has no number"
+    },
+    {
+     "name": "Second model agrees",
+     "passed": true,
+     "note": "It also said breach"
+    },
+    {
+     "name": "Edit fixes the problem",
+     "passed": false,
+     "note": "Someone must decide which jurisdiction Zycus wants, because the playbook does not name one"
+    }
+   ],
+   "route": "needs_call",
+   "why_route": "Someone must decide which jurisdiction Zycus wants, because the playbook does not name one"
+  }
+ ],
+ "models": {
+  "main": "gemini / gemini-3.5-flash-lite",
+  "check": "groq / openai/gpt-oss-120b"
+ },
+ "warnings": [],
+ "seconds": 13.8,
+ "created": "30 Dec 2026, 14:59"
+}
