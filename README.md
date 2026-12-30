@@ -9,7 +9,7 @@ Built for Track B of the Zycus Product Intern assignment.
 ## Test it in 2 minutes
 
 1. Open https://second-read-ten.vercel.app/. To use your own computer instead, follow "Run it" below and open http://127.0.0.1:8000.
-2. Keep "Try the sample contract" selected and press "Review this contract". It takes about 30 seconds.
+2. Keep "Try the sample contract" selected and press "Review this contract". It usually takes under a minute.
 3. Press "Accept change" on the first card.
 4. Press "Download Word file" and open it in Word. The change is there as a tracked change.
 5. Press "Start over" and choose "Paste text". Paste the text of `samples/northwind.txt` with "15 days" changed to "45 days", and review it. Payment terms should now be listed under "Meets the rules".
