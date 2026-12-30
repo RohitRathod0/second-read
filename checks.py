@@ -4,7 +4,7 @@ import re
 from pydantic import BaseModel
 
 from contract_io import locate
-from tools import PLAYBOOK, breaks_limit
+from tools import PLAYBOOK, breaks_limit, parts_of
 
 
 class Check(BaseModel):
@@ -214,6 +214,27 @@ def _invented(replacement, known, numbers_from=None):
     return problems
 
 
+_WORD = (r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen"
+         r"|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|half)")
+_NUMBER = re.compile(rf"\b{_WORD}(?:[\s-]+{_WORD})*\s*\(\d[\d,.]*\)"  # thirty (30)
+                     rf"|\b{_WORD}(?:[\s-]+{_WORD})*(?=\s+(?:per\s?cent|business|calendar|days?|weeks?|months?|years?)\b)"
+                     r"|\d[\d,]*(?:\.\d+)?", re.I)
+
+
+def blank_numbers(quote, suggestion):
+    """Replace each number that is not in the quoted words with [NUMBER], so a person has to choose it.
+
+    Only the quoted words count. Elsewhere in the contract even a clause number would look like a source.
+    """
+    known = {m[0].lower() for m in _NUMBER.finditer(quote)}
+    def swap(m):
+        if m[0].lower() in known or (m[0][0].isdigit() and numbers(m[0]) <= numbers(quote)):
+            return m[0]
+        before = suggestion[:m.start()]
+        return "NUMBER" if before.count("[") > before.count("]") else "[NUMBER]"
+    return _NUMBER.sub(swap, suggestion)
+
+
 def suggestion_problems(item, replacement, contract_text):
     """Problems in wording for a term no rule covers. Blanks are welcome here."""
     if not replacement or replacement == item.quote:
@@ -222,12 +243,16 @@ def suggestion_problems(item, replacement, contract_text):
     return _invented(replacement, contract_text, numbers_from=item.quote)
 
 
-def draft_problems(item, replacement, rule, contract_text):
-    """Problems code can find in a proposed edit."""
+def draft_problems(item, replacement, rule, contract_text, edited_clause):
+    """Problems code can find in a proposed edit. edited_clause: the clause with the edit in place."""
     if not replacement or replacement == item.quote:
         return ["there is no edit"]
     problems = ["it has a blank to fill in"] if "[" in replacement else []
     problems += _invented(replacement, contract_text + " " + rule["rule"])
+    for part, words in parts_of(rule).items():
+        # Proves only that the point is mentioned. Whether it is right is for the second model.
+        if words and not re.search(rf"\b(?:{'|'.join(map(re.escape, words))})\b", edited_clause, re.I):
+            problems.append(f"it never mentions {' or '.join(words)}, which this needs: {part.rstrip('.')}")
     limit = rule.get("limit")
     if limit:
         got = numbers(replacement)
@@ -244,11 +269,11 @@ def second_problems(verdicts):
             for part, v in verdicts.items() if v != "compliant"]
 
 
-def check_edit(item, replacement, rule, contract_text, verdicts):
+def check_edit(item, replacement, rule, contract_text, edited_clause, verdicts):
     name = "Edit fixes the problem"
     if rule.get("needs_fact"):
         return Check(name=name, passed=False, note=f"Someone must decide {rule['needs_fact']}")
-    problems = draft_problems(item, replacement, rule, contract_text) + second_problems(verdicts)
+    problems = draft_problems(item, replacement, rule, contract_text, edited_clause) + second_problems(verdicts)
     return Check(name=name, passed=not problems,
                  note="The new wording meets the rule" if not problems else "In the new wording, " + "; ".join(problems))
 

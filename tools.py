@@ -6,12 +6,20 @@ import yaml
 PLAYBOOK = yaml.safe_load((Path(__file__).parent / "playbook.yaml").read_text(encoding="utf-8"))
 
 
+def parts_of(rule):
+    """The separate things a rule asks for: {text: words, one of which the edited clause must contain}."""
+    parts = [p if isinstance(p, dict) else {"text": p} for p in rule.get("parts") or [rule["rule"]]]
+    return {p["text"]: p.get("mentions", []) for p in parts}
+
+
 def lookup_playbook(rule_ids):
     """Return the full text of the requested rules."""
     out = {}
     for rid in rule_ids:
         r = PLAYBOOK.get(rid)
-        out[rid] = {k: r[k] for k in ("rule", "why", "question", "applies_if", "parts") if k in r} if r else "no such rule"
+        out[rid] = {k: r[k] for k in ("rule", "why", "question", "applies_if") if k in r} if r else "no such rule"
+        if r and r.get("parts"):
+            out[rid]["parts"] = list(parts_of(r))
     return out
 
 

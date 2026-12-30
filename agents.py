@@ -196,8 +196,8 @@ def draft(items, role, on_event=None, model=None):
 # ---------- 4. Second opinion ----------
 
 JUDGE = """Zycus is the {role} in a contract. Judge each text against its rule, on its own.
-- breach: the text breaks the rule, or works against Zycus in the way the rule is meant to prevent.
-- compliant: the text meets the whole rule.
+- breach: the text breaks the rule, works against Zycus in the way the rule is meant to prevent, or is silent on a point the rule requires.
+- compliant: the text itself states every point the rule requires. Do not assume a point that is not written. If the rule only forbids an effect, silence is compliant.
 - unclear: the text is vague, or the rule does not settle it.
 Judge only the given rule, not other problems in the text.
 If an item has a question, also answer it in limited_party from the words of the text: zycus, counterparty or both.

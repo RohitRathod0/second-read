@@ -8,7 +8,7 @@ import agents
 import checks as gatekeeper
 import llm
 from contract_io import Clause, locate, split_clauses
-from tools import PLAYBOOK
+from tools import PLAYBOOK, parts_of
 
 log = logging.getLogger("second_read")
 
@@ -71,19 +71,21 @@ def run_review(text, role, on_event=lambda agent, name, output: None):
 
     def parts(k):
         """What the edit must do: each part of the rule, and each other concern in the same passage."""
-        rule = PLAYBOOK[ruled[k].rule_id]
-        return (rule.get("parts") or [rule["rule"]]) + [f"The text must not have this effect: {a}" for a in ruled[k].also]
+        return list(parts_of(PLAYBOOK[ruled[k].rule_id])) + [f"The text must not have this effect: {a}" for a in ruled[k].also]
 
     def on_edit(k):
         """The second model's verdict on our edit, one for each part of the rule."""
         return {p: o.verdict if (o := opinions.get((k, "edit", p))) else None for p in parts(k)}
+
+    def clause_after(k):
+        return _apply(by_id[named[k].clause_id], named[k], edits[k]) if edits.get(k) else ""
 
     def problems(k):
         i = named[k]
         if k in to_suggest:
             return gatekeeper.suggestion_problems(i, edits.get(k, ""), text)
         judged = {p: v for p, v in on_edit(k).items() if v}
-        return (gatekeeper.draft_problems(i, edits.get(k, ""), PLAYBOOK[i.rule_id], text)
+        return (gatekeeper.draft_problems(i, edits.get(k, ""), PLAYBOOK[i.rule_id], text, clause_after(k))
                 + gatekeeper.second_problems(judged))
 
     def draft(keys, notes):
@@ -92,9 +94,12 @@ def run_review(text, role, on_event=lambda agent, name, output: None):
             out = {"id": k, "clause": by_id[i.clause_id].text, "quote": i.quote, "reason": i.reason, "problems": notes.get(k, [])}
             if k in ruled:
                 rule = PLAYBOOK[i.rule_id]
-                out |= {"rule": rule["rule"], "parts": rule.get("parts") or [rule["rule"]], "other_concerns": i.also}
+                out |= {"rule": rule["rule"], "parts": list(parts_of(rule)), "other_concerns": i.also}
             return out
         new = agents.draft([job(k) for k in keys], role, lambda n, o: on_event("Drafter", n, o))
+        for k in keys:
+            if k in to_suggest:
+                new[k] = gatekeeper.blank_numbers(named[k].quote, new[k])
         return {k: gatekeeper.tidy_end(by_id[named[k].clause_id].text, named[k].quote, new[k]) for k in keys}
 
     def second_opinion(texts):
@@ -109,7 +114,7 @@ def run_review(text, role, on_event=lambda agent, name, output: None):
         return PLAYBOOK[ruled[k].rule_id].get("question")
 
     def edited(keys):
-        return {(k, "edit", p): (_apply(by_id[ruled[k].clause_id], ruled[k], edits[k]), p, question(k))
+        return {(k, "edit", p): (clause_after(k), p, question(k))
                 for k in keys if edits.get(k) for p in parts(k)}
 
     edits = draft([*to_edit, *to_suggest], {}) if to_edit or to_suggest else {}
@@ -149,7 +154,7 @@ def run_review(text, role, on_event=lambda agent, name, output: None):
         done = [gatekeeper.check_quote(i, clause), gatekeeper.check_clear(i, rule, second and second.limited_party),
                 gatekeeper.check_number(i, rule), gatekeeper.check_second(said[k], second and second.verdict)]
         if i.verdict == "breach":
-            done.append(gatekeeper.check_edit(i, edits.get(k, ""), rule, text, on_edit(k)))
+            done.append(gatekeeper.check_edit(i, edits.get(k, ""), rule, text, clause_after(k) if k in found else "", on_edit(k)))
         route, why = gatekeeper.gate(i, done)
         findings.append(Finding(**base, rule_id=i.rule_id, title=rule["title"],
                                 checks=done, route=route, why_route=why))

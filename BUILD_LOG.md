@@ -38,7 +38,8 @@ Real failures only, written as they happened. Format: what we saw, the cause, th
 - **Saw:** The auto-renewal edit changed 10 days to 30 but left out "cancellable without penalty". The second model still passed it.
 - **Cause:** The rule asks for two things and was judged as one.
 - **Fix:** Rules can now list `parts`. The drafter sees them, the second model judges the edit against each part separately, and every part must pass. The next runs drafted both halves.
-- **Seen again:** In the last Northwind run the edit left out the penalty half, and the second model called that part compliant although the text does not mention it. The split helps, but it depends on the second model. Still open.
+- **Seen again:** In the last Northwind run the edit left out the penalty half, and the second model called that part compliant although the text does not mention it. The split helps, but it depends on the second model.
+- **Second fix:** The second model is now told that silence on a required point is a breach. Code no longer relies on that alone: a part can list words, and the edited clause must contain at least one. If it does not, the drafter gets one retry with that reason, then the finding goes to a person. In the next real run the edit included "without penalty" at the first try, so only the tests have shown the word check failing an edit.
 
 ## 8. The liability card argued with itself
 - **Saw:** The card showed the reviewer's reason, "within the 12-month limit", above a line saying the playbook does not settle it. It also said the second model disagreed, when both models had said compliant.
@@ -59,6 +60,7 @@ Real failures only, written as they happened. Format: what we saw, the cause, th
 - **Saw:** For the 2% late interest, the drafter suggested "1% per month" instead of leaving a blank.
 - **Cause:** The check for numbers "from nowhere" compared with the whole contract, and 1 is there as a clause number.
 - **Fix:** A suggestion may only reuse numbers from the words it replaces. In the next run the wording for this term failed the check twice, so code dropped it and the card has no suggestion.
+- **Second fix:** Dropping it left the person with nothing. Code now replaces an invented number with [NUMBER] and keeps the rest. The next real run gave "the lesser of [NUMBER]% per month or the maximum rate permitted by applicable law".
 
 ## 12. A print time cut four clauses off a PDF
 - **Saw:** A PDF of the assignment pack printed from Chrome came back starting at clause 5. The hand-made test PDFs had all passed.

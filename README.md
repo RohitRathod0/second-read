@@ -32,11 +32,11 @@ Import this repo as one project. `server.py` holds the FastAPI app and also serv
 
 ## Results with real models
 
-One saved run of each sample, kept as the models produced it. The page shows these runs.
+One saved run of each sample, kept as the models produced it. The page shows these runs. The compliant and vague runs were made just before the last two changes (entries 7 and 11 in `BUILD_LOG.md`).
 
 | Sample | Ready | Escalate | Needs your call | Meets | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Northwind | 2 | 3 | 4 | 0 | All seven rules and both uncovered terms were found. Two weak spots: the auto-renewal edit is marked ready but leaves out "cancellable without penalty", and the late interest has no suggested wording |
+| Northwind | 2 | 3 | 4 | 0 | All seven rules and both uncovered terms were found. Governing law and the late interest each have a [blank] that a person must fill in |
 | Fully compliant | 0 | 0 | 1 | 7 | No rule edits, as hoped. The one card is a false alarm: it flags a data clause that is fine for Zycus |
 | Vague wording | 0 | 0 | 7 | 0 | Nothing was approved. It drafts wording for a person to consider. The data ownership draft still lets the vendor "retain insights" |
 
@@ -65,7 +65,7 @@ Contracts can be pasted, or uploaded as .docx or .pdf. A PDF has no Word layout 
 2. The rule was written for this case. Where a rule depends on a fact, both models answer it separately and code compares the answers.
 3. Code gets the same result from the number.
 4. A second model from another provider agrees.
-5. The new wording meets every part of the rule and adds no name or number from nowhere.
+5. The new wording meets every part of the rule and adds no name or number from nowhere. Some parts also list words, and the edited clause must contain at least one of them. This word check proves that a point is mentioned, not that it is right.
 
 **Is it allowed to act?** Each rule in `playbook.yaml` is set to `suggest` or `escalate`.
 
@@ -77,7 +77,7 @@ Contracts can be pasted, or uploaded as .docx or .pdf. A PDF has no Word layout 
 
 **How serious is it?** Code sets this from the same playbook setting: `suggest` is "Minor, negotiable", `escalate` is "Serious", and a term with no rule is "Not rated by the playbook".
 
-Wording for a term no rule covers is labelled "Suggestion, not backed by a playbook rule". It always needs your call, and the second model does not check it.
+Wording for a term no rule covers is labelled "Suggestion, not backed by a playbook rule". It always needs your call, and the second model does not check it. If the model makes up a number there, code replaces it with [NUMBER], and the edit cannot be accepted until someone fills it in.
 
 If the second model is down, nothing is approved. If the reviewer skips a rule, the app says so.
 
@@ -95,9 +95,10 @@ The rule text is Zycus's own. The `authority`, `limit`, `question`, `applies_if`
 
 ## Limits
 
-- "Ready to accept" can still be wrong. In the saved Northwind run the second model passed an auto-renewal edit that meets only half the rule. Read each edit before accepting it.
+- "Ready to accept" can still be wrong. In an earlier run the second model passed an auto-renewal edit that met only half the rule. The word check now catches that case, but only for rules that list words. Read each edit before accepting it.
 - The gap check can miss terms. It caught both uncovered terms in the saved Northwind run, but earlier versions missed one or both. Read the whole contract, not only the findings.
-- It can also raise a false alarm, as in the compliant run above.
+- It can also raise a false alarm. In the compliant run it flags a data clause that is fine for Zycus.
+- Drafts can leave a problem in place. In the vague run the data ownership draft still lets the vendor "retain insights".
 - Reads .docx and .pdf files up to 2 MB, PDFs up to 50 pages, and pasted text. No scanned or encrypted PDFs, and no text inside Word tables.
 - PDF text is rebuilt from wrapped lines. Unusual layouts, such as two columns, may come out in the wrong order, so check the contract pane.
 - Refuses files that already have tracked changes.

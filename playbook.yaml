@@ -6,7 +6,8 @@
 #   applies_if: the answers for which the rule was written; code checks this
 #   other_side: how the same number reads when the other side's liability is limited. Our reading, never
 #               shown to a model; code uses it to explain the finding, not to decide it
-#   parts:      the separate things the rule asks for; an edit must meet every one
+#   parts:      the separate things the rule asks for; an edit must meet every one.
+#               mentions: words for that part; the edited clause must contain at least one
 #   needs_fact: a choice the playbook does not make, so the agent must ask
 liability_cap:
   title: Liability cap
@@ -29,7 +30,8 @@ auto_renewal:
   why: Silent auto-renewals with penalties trap the company into unwanted terms.
   parts:
     - Auto-renewal terms must include a notice period of at least 30 days before renewal.
-    - Auto-renewal terms must be cancellable without penalty.
+    - text: Auto-renewal terms must be cancellable without penalty.
+      mentions: [penalty, penalties]
   authority: suggest
   limit: {op: min, value: 30, units: [day]}
 data_ownership:

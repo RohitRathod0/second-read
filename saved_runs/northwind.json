@@ -54,9 +54,9 @@
    "rule_id": "auto_renewal",
    "title": "Auto-renewal",
    "quote": "automatically renewing for successive 12-month terms unless either party provides written notice of non-renewal at least 10 days prior to the end of the then-current term.",
-   "replacement": "automatically renewing for successive 12-month terms unless either party provides written notice of non-renewal at least 30 days prior to the end of the then-current term.",
+   "replacement": "automatically renewing for successive 12-month terms unless either party provides written notice of non-renewal at least 30 days prior to the end of the then-current term without penalty.",
    "verdict": "breach",
-   "reason": "The auto-renewal notice period is only 10 days instead of the required 30 days.",
+   "reason": "The notice period for non-renewal is 10 days, which is less than the required 30 days.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -97,7 +97,7 @@
    "quote": "Either party may terminate for convenience upon 7 days' written notice.",
    "replacement": "Either party may terminate for convenience upon 30 days' written notice.",
    "verdict": "breach",
-   "reason": "The termination for convenience notice period is 7 days, which is less than the required 30 days.",
+   "reason": "The termination notice period is 7 days, which is shorter than the required 30 days.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -138,7 +138,7 @@
    "quote": "Customer shall pay all invoiced amounts within 15 days of receipt.",
    "replacement": "Customer shall pay all invoiced amounts within 30 days of receipt.",
    "verdict": "breach",
-   "reason": "Payment terms are Net 15 instead of the required Net 30 or longer.",
+   "reason": "Payment terms are Net 15, which is shorter than the required Net 30.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -213,9 +213,9 @@
    "rule_id": "indemnification",
    "title": "Indemnification",
    "quote": "Customer shall indemnify, defend, and hold harmless Vendor from and against any and all claims, damages, liabilities, and expenses arising out of Customer's use of the services. Vendor shall have no indemnification obligations to Customer under this Agreement.",
-   "replacement": "Each party shall indemnify, defend, and hold harmless the other party from and against any and all third-party claims, damages, liabilities, and expenses arising out of its breach of this Agreement or willful misconduct.",
+   "replacement": "The parties shall mutually indemnify, defend, and hold each other harmless from and against any and all third-party claims, damages, liabilities, and expenses arising out of their respective material breaches of this Agreement.",
    "verdict": "breach",
-   "reason": "The indemnification obligation is entirely one-sided against Zycus with no protection from the vendor.",
+   "reason": "The indemnification obligation is entirely one-sided in favor of the vendor instead of being mutual.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -256,7 +256,7 @@
    "quote": "All data, insights, and derivative works generated through Vendor's platform in connection with the services shall be owned by Vendor, and Vendor may use such data to improve its products and services generally.",
    "replacement": "All data, insights, and derivative works generated through Vendor's platform in connection with the services shall remain the property of Customer, and Vendor may use such data solely to provide the services to Customer.",
    "verdict": "breach",
-   "reason": "Vendor owns all data and insights generated through the platform instead of Zycus retaining ownership.",
+   "reason": "Data generated through the platform is owned by the vendor rather than Zycus.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -288,7 +288,7 @@
    "why_route": "All checks passed, but this rule needs senior approval",
    "severity": "Serious",
    "also": [
-    "Data ownership is assigned to the vendor instead of remaining with Zycus."
+    "It gives ownership of data and insights generated through the platform to the vendor instead of Zycus."
    ]
   },
   {
@@ -331,7 +331,7 @@
    "why_route": "Someone must decide which jurisdiction Zycus wants, because the playbook does not name one",
    "severity": "Serious",
    "also": [
-    "Governing law defaults to the vendor's home jurisdiction rather than a neutral or Zycus-favorable one."
+    "It sets the governing law and jurisdiction to the vendor's home location rather than a neutral or Zycus-favorable forum."
    ]
   },
   {
@@ -340,9 +340,9 @@
    "rule_id": null,
    "title": "Not covered by the playbook",
    "quote": "Late payments shall accrue interest at 2% per month.",
-   "replacement": "",
+   "replacement": "Late payments shall accrue interest at the lesser of [NUMBER]% per month or the maximum rate permitted by applicable law.",
    "verdict": "no_rule",
-   "reason": "Late payment interest of 2% per month costs Zycus extra money if a payment is delayed.",
+   "reason": "It imposes a high monthly interest charge on late payments, increasing Zycus's financial risk.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -361,9 +361,9 @@
    "rule_id": null,
    "title": "Not covered by the playbook",
    "quote": "IN NO EVENT SHALL VENDOR BE LIABLE FOR ANY INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES.",
-   "replacement": "IN NO EVENT SHALL EITHER PARTY BE LIABLE FOR ANY INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, EXCEPT IN CONNECTION WITH BREACHES OF CONFIDENTIALITY OR INDEMNIFICATION OBLIGATIONS.",
+   "replacement": "IN NO EVENT SHALL EITHER PARTY BE LIABLE FOR ANY INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, EXCEPT FOR BREACHES OF CONFIDENTIALITY OR INDEMNIFICATION OBLIGATIONS.",
    "verdict": "no_rule",
-   "reason": "Excluding indirect and consequential damages limits Zycus's remedies and recovery from the vendor.",
+   "reason": "It waives vendor liability for indirect and consequential damages, limiting Zycus's legal remedies.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -382,6 +382,6 @@
   "check": "groq / openai/gpt-oss-120b"
  },
  "warnings": [],
- "seconds": 13.9,
- "created": "30 Dec 2026, 15:27"
+ "seconds": 30.9,
+ "created": "30 Dec 2026, 15:33"
 }

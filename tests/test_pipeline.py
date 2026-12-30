@@ -7,7 +7,7 @@ import checks
 import llm
 from fakes import EDITS, ITEMS, OTHER, FakeModels, item
 from pipeline import run_review
-from tools import PLAYBOOK
+from tools import PLAYBOOK, lookup_playbook, parts_of
 
 TEXT = (Path(__file__).parent.parent / "samples" / "northwind.txt").read_text(encoding="utf-8")
 
@@ -191,7 +191,7 @@ def test_lost_full_stop_is_put_back_in_the_review(monkeypatch):
 # ---------- rules with several parts ----------
 
 def test_edit_must_meet_every_part_of_the_rule(monkeypatch):
-    parts = PLAYBOOK["auto_renewal"]["parts"]
+    parts = list(parts_of(PLAYBOOK["auto_renewal"]))
     half = "written notice of non-renewal at least 30 days prior to the end of the then-current term"
 
     def judge(p):
@@ -282,8 +282,28 @@ def test_uncovered_terms_get_a_suggestion_with_blanks(monkeypatch):
 
 
 @pytest.mark.parametrize("rate", ["0.5", "1"])  # 1 is in the contract, but only as a clause number
-def test_suggestion_that_invents_a_number_is_dropped(monkeypatch, rate):
+def test_invented_number_becomes_a_blank(monkeypatch, rate):
     review, _, fake = run(monkeypatch, suggest=f"interest at {rate}% per month")
+    cards = [f for f in review.findings if f.rule_id is None]
+    assert {f.replacement for f in cards} == {"interest at [NUMBER]% per month"} and {f.route for f in cards} == {"needs_call"}
+    assert [s for _, s in fake.calls].count("submit_edits") == 1
+
+
+@pytest.mark.parametrize("quote,new,want", [
+    ("at 2% per month", "at 2% per month after 10 days", "at 2% per month after [NUMBER] days"),
+    ("at 2% per month", "at one percent (1%) per month", "at [NUMBER] percent ([NUMBER]%) per month"),
+    ("within ten days", "within thirty (30) days", "within [NUMBER] days"),
+    ("within thirty (30) days", "within thirty (30) days of notice", "within thirty (30) days of notice"),
+    ("at 2%", "up to 1,000.50 in total", "up to [NUMBER] in total"),
+    ("at 2%", "within [45 days] of notice", "within [NUMBER days] of notice"),
+    ("at 2%", "by one party to the other", "by one party to the other"),
+])
+def test_blank_numbers(quote, new, want):
+    assert checks.blank_numbers(quote, new) == want
+
+
+def test_suggestion_that_invents_a_name_is_dropped(monkeypatch):
+    review, _, fake = run(monkeypatch, suggest="interest set by the Reserve Bank")
     assert {f.replacement for f in review.findings if f.rule_id is None} == {""}
     assert [s for _, s in fake.calls].count("submit_edits") == 2
 
@@ -293,3 +313,32 @@ def test_severity_is_set_by_code(monkeypatch):
     assert f["auto_renewal"].severity == "Minor, negotiable" and f["payment_terms"].severity == "Serious"
     assert f["governing_law"].verdict == "missing" and f["governing_law"].severity == "Serious"
     assert {x.severity for x in review.findings if x.rule_id is None} == {"Not rated by the playbook"}
+
+
+# ---------- a required point must at least be mentioned ----------
+
+def test_edit_that_never_mentions_a_required_point_fails_even_if_the_second_model_passes_it(monkeypatch):
+    half = "written notice of non-renewal at least 30 days prior to the end of the then-current term"
+
+    def judge(p):
+        return "compliant" if any(g in p["text"] for g in [half, *EDITS.values()]) else "breach"
+    _, f, fake = run(monkeypatch, edits={**EDITS, "auto_renewal": half}, judge=judge)
+    assert f["auto_renewal"].route == "needs_call" and "never mentions penalty or penalties" in f["auto_renewal"].why_route
+    drafts = [p for submit, payload in fake.payloads if submit == "submit_edits" for p in payload
+              if p.get("rule") == PLAYBOOK["auto_renewal"]["rule"]]
+    assert len(drafts) == 2 and "never mentions penalty" in " ".join(drafts[1]["problems"])
+
+
+@pytest.mark.parametrize("clause,ok", [("Renews. Either party may cancel without PENALTY.", True), ("No penalties apply.", True),
+                                       ("Renews unless notice is given.", False), ("The penaltyless term renews.", False)])
+def test_word_check_reads_the_whole_edited_clause(clause, ok):
+    i = agents.Item(clause_id="1", rule_id="auto_renewal", quote="10 days", verdict="breach", reason="", contract_value=10)
+    found = checks.draft_problems(i, "30 days", PLAYBOOK["auto_renewal"], clause, clause)
+    assert bool(found) != ok
+
+
+def test_second_model_is_told_that_silence_is_a_breach(monkeypatch):
+    _, _, fake = run(monkeypatch)
+    assert "silent on a point the rule requires" in fake.seen
+    assert lookup_playbook(["auto_renewal"])["auto_renewal"]["parts"] == list(parts_of(PLAYBOOK["auto_renewal"]))
+    assert "mentions" not in fake.seen
