@@ -11,7 +11,7 @@ def lookup_playbook(rule_ids):
     out = {}
     for rid in rule_ids:
         r = PLAYBOOK.get(rid)
-        out[rid] = {k: r[k] for k in ("rule", "why", "assumes") if k in r} if r else "no such rule"
+        out[rid] = {k: r[k] for k in ("rule", "why", "question", "applies_if", "parts") if k in r} if r else "no such rule"
     return out
 
 

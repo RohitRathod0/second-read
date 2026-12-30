@@ -54,9 +54,9 @@
    "rule_id": "auto_renewal",
    "title": "Auto-renewal",
    "quote": "automatically renewing for successive 12-month terms unless either party provides written notice of non-renewal at least 10 days prior to the end of the then-current term.",
-   "replacement": "automatically renewing for successive 12-month terms unless either party provides written notice of non-renewal at least 30 days prior to the end of the then-current term",
+   "replacement": "automatically renewing for successive 12-month terms unless either party provides written notice of non-renewal at least 30 days prior to the end of the then-current term, and such renewal shall be cancellable without penalty",
    "verdict": "breach",
-   "reason": "The auto-renewal notice period of 10 days is shorter than the required 30 days.",
+   "reason": "The notice period for non-renewal is 10 days, which is less than the required 30 days.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -95,7 +95,7 @@
    "quote": "Either party may terminate for convenience upon 7 days' written notice.",
    "replacement": "Either party may terminate for convenience upon 30 days' written notice.",
    "verdict": "breach",
-   "reason": "The termination for convenience notice of 7 days is shorter than the required 30 days.",
+   "reason": "The termination for convenience notice period is 7 days, which is shorter than the required 30 days.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -134,7 +134,7 @@
    "quote": "Customer shall pay all invoiced amounts within 15 days of receipt.",
    "replacement": "Customer shall pay all invoiced amounts within 30 days of receipt.",
    "verdict": "breach",
-   "reason": "The payment terms of 15 days are shorter than the required Net 30.",
+   "reason": "Payment terms are Net 15, which is shorter than the required Net 30.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -171,9 +171,9 @@
    "rule_id": "liability_cap",
    "title": "Liability cap",
    "quote": "VENDOR'S TOTAL LIABILITY UNDER THIS AGREEMENT, WHETHER IN CONTRACT, TORT, OR OTHERWISE, SHALL NOT EXCEED THE FEES PAID BY CUSTOMER IN THE THREE (3) MONTHS PRECEDING THE CLAIM.",
-   "replacement": "",
-   "verdict": "compliant",
-   "reason": "Vendor's liability cap of 3 months meets the requirement of not exceeding 12 months.",
+   "replacement": "VENDOR'S TOTAL LIABILITY UNDER THIS AGREEMENT, WHETHER IN CONTRACT, TORT, OR OTHERWISE, SHALL NOT EXCEED THE FEES PAID BY CUSTOMER IN THE TWELVE (12) MONTHS PRECEDING THE CLAIM.",
+   "verdict": "unclear",
+   "reason": "Vendor's liability is capped at 3 months of fees, which is within the 12-month limit.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -182,8 +182,8 @@
     },
     {
      "name": "Rule clearly applies",
-     "passed": true,
-     "note": "One rule applies and its meaning is clear"
+     "passed": false,
+     "note": "Both models say this clause limits only the other side's liability. The rule was written for only Zycus's liability or both sides' liability, so the playbook does not settle it"
     },
     {
      "name": "Code agrees on the number",
@@ -192,12 +192,12 @@
     },
     {
      "name": "Second model agrees",
-     "passed": true,
-     "note": "It also said compliant"
+     "passed": false,
+     "note": "It said compliant, not unclear"
     }
    ],
-   "route": "meets",
-   "why_route": "Vendor's liability cap of 3 months meets the requirement of not exceeding 12 months."
+   "route": "needs_call",
+   "why_route": "Both models say this clause limits only the other side's liability. The rule was written for only Zycus's liability or both sides' liability, so the playbook does not settle it"
   },
   {
    "id": "F5",
@@ -205,7 +205,7 @@
    "rule_id": "indemnification",
    "title": "Indemnification",
    "quote": "Customer shall indemnify, defend, and hold harmless Vendor from and against any and all claims, damages, liabilities, and expenses arising out of Customer's use of the services. Vendor shall have no indemnification obligations to Customer under this Agreement.",
-   "replacement": "Each party shall indemnify, defend, and hold harmless the other party from and against any and all claims, damages, liabilities, and expenses arising out of its breach of this Agreement or willful misconduct.",
+   "replacement": "Each party shall indemnify, defend, and hold harmless the other party from and against any and all claims, damages, liabilities, and expenses arising out of each party's breach of this Agreement or use of the services.",
    "verdict": "breach",
    "reason": "The indemnification obligation is entirely one-sided in favor of the vendor instead of being mutual.",
    "checks": [
@@ -244,9 +244,9 @@
    "rule_id": "data_ownership",
    "title": "Data ownership",
    "quote": "All data, insights, and derivative works generated through Vendor's platform in connection with the services shall be owned by Vendor",
-   "replacement": "All data, insights, and derivative works generated through Vendor's platform in connection with the services shall be owned by Customer",
+   "replacement": "All data, insights, and derivative works generated through Vendor's platform in connection with the services shall remain the property of Customer",
    "verdict": "breach",
-   "reason": "Data ownership is assigned to the vendor rather than Zycus.",
+   "reason": "Data ownership is assigned to the vendor rather than remaining the property of Zycus.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -282,10 +282,10 @@
    "clause_id": "6",
    "rule_id": "governing_law",
    "title": "Governing law",
-   "quote": "governed by and construed in accordance with the laws of the jurisdiction in which Vendor's headquarters is located",
-   "replacement": "governed by and construed in accordance with the laws of [JURISDICTION]",
+   "quote": "This Agreement shall be governed by and construed in accordance with the laws of the jurisdiction in which Vendor's headquarters is located",
+   "replacement": "This Agreement shall be governed by and construed in accordance with the laws of [JURISDICTION]",
    "verdict": "breach",
-   "reason": "Governing law is set to the vendor's home jurisdiction rather than a neutral or Zycus-favorable one.",
+   "reason": "The governing law defaults to the vendor's home jurisdiction rather than a neutral or Zycus-favorable jurisdiction.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -322,6 +322,6 @@
   "check": "groq / openai/gpt-oss-120b"
  },
  "warnings": [],
- "seconds": 13.8,
- "created": "30 Dec 2026, 14:59"
+ "seconds": 12.7,
+ "created": "30 Dec 2026, 15:04"
 }

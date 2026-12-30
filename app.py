@@ -22,6 +22,7 @@ GROUPS = [("ready", "Ready to accept", "The agent is sure, and the rule is routi
 MARK = {True: "✅", False: "❌", None: "➖"}
 BLURB = {"lookup_playbook": "looked up the playbook", "compare_to_limit": "checked a number against a rule",
          "submit_review": "submitted its review", "submit_edits": "submitted its edits",
+         "submit_other_terms": "checked every clause for terms no rule covers",
          "submit_verdicts": "submitted its verdicts"}
 
 st.set_page_config(page_title="Second Read", page_icon="📝", layout="wide")

@@ -28,14 +28,33 @@ def check_quote(item, clause):
                  note="Found word for word" if ok else "The quoted words are not in this clause")
 
 
-def check_clear(item, rule):
+def rule_applies(rule, party):
+    """Was the rule written for this case? Decided by code from a fact, not by the model."""
+    return not rule.get("applies_if") or party in rule["applies_if"]
+
+
+SIDE = {"zycus": "only Zycus's liability", "counterparty": "only the other side's liability",
+        "both": "both sides' liability", "not_applicable": "nobody's liability"}
+
+
+def check_clear(item, rule, second_party=None):
+    """second_party: the second model's own answer to the rule's question."""
     name = "Rule clearly applies"
+    if rule.get("applies_if"):
+        first, second = SIDE[item.limited_party], SIDE.get(second_party)
+        if second is None:
+            return Check(name=name, passed=False, note=f"The reviewer says this clause limits {first}, and the second "
+                                                       "model was not available to confirm it")
+        if item.limited_party != second_party:
+            return Check(name=name, passed=False, note=f"The reviewer says this clause limits {first}, but the second "
+                                                       f"model says it limits {second}")
+        if not rule_applies(rule, second_party):
+            return Check(name=name, passed=False,
+                         note=f"Both models say this clause limits {first}. The rule was written for "
+                              + " or ".join(SIDE[p] for p in rule["applies_if"])
+                              + ", so the playbook does not settle it")
     if item.verdict == "unclear":
         return Check(name=name, passed=False, note="The contract wording or the rule is not clear enough to decide")
-    if rule.get("assumes") and item.assumption_holds != "yes":
-        return Check(name=name, passed=False,
-                     note=f"The rule is written for when {rule['assumes']}. That is not the case here, "
-                          "so the playbook does not settle it")
     return Check(name=name, passed=True, note="One rule applies and its meaning is clear")
 
 
@@ -90,13 +109,17 @@ def draft_problems(item, replacement, rule, contract_text):
     return problems
 
 
-def check_edit(item, replacement, rule, contract_text, verdict):
+def second_problems(verdicts):
+    """verdicts: {part of the rule: verdict or None}. Every part must be compliant."""
+    return [f"the second model was not available for: {part}" if v is None else f"the second model calls it {v} for: {part}"
+            for part, v in verdicts.items() if v != "compliant"]
+
+
+def check_edit(item, replacement, rule, contract_text, verdicts):
     name = "Edit fixes the problem"
     if rule.get("needs_fact"):
         return Check(name=name, passed=False, note=f"Someone must decide {rule['needs_fact']}")
-    problems = draft_problems(item, replacement, rule, contract_text)
-    if verdict != "compliant":
-        problems.append("the second model was not available" if verdict is None else f"the second model calls it {verdict}")
+    problems = draft_problems(item, replacement, rule, contract_text) + second_problems(verdicts)
     return Check(name=name, passed=not problems,
                  note="The new wording meets the rule" if not problems else "In the new wording, " + "; ".join(problems))
 

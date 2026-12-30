@@ -22,7 +22,17 @@ Real failures only, written as they happened. Format: what we saw, the cause, th
 - **Cause:** `gemini-3.8-flash` was overloaded. One tiny tool call to it still timed out after 120 seconds, while `gemini-3.5-flash-lite` answered in 1.3 seconds and `gemini-3.6-flash` in 22.
 - **Fix:** The default is now `gemini-3.5-flash-lite`, with low reasoning effort and a 120-second timeout for Gemini. If it stays busy after two retries, the agent step restarts once from the beginning on `gemini-3.6-flash`. The next real run finished in 13.8 seconds without needing the fallback.
 
-## 5. The first finished run missed the liability cap and two uncovered terms
-- **Saw:** Northwind gave 2 ready, 3 escalate, 1 needs your call and 1 meets, not the expected 2, 3 and 4. The 3-month liability cap was marked as meeting the playbook. The 2% late interest and the exclusion of indirect damages were not reported at all.
-- **Cause:** The reviewer (`gemini-3.5-flash-lite`) read the cap rule literally and said its assumption held, although only the vendor's liability is capped. The second model also said compliant, so the gate had nothing to stop it. The gate checks a skipped rule, but it cannot notice a skipped term that no rule covers.
-- **Fix:** Open. The saved run is kept exactly as the models produced it.
+## 5. A liability cap that hurts Zycus passed every check
+- **Saw:** In the first finished run (`docs/first_run.json`), a 3-month cap on the vendor's liability was marked as meeting the playbook.
+- **Cause:** The rule says "must not exceed 12 months", so 3 months passes if read literally. The gate trusted the reviewer's own yes or no on whether the rule's assumption held, and the reviewer said yes. The second model was never asked.
+- **Fix:** Both models now answer a plain question of fact on their own: whose liability does this clause limit? Code compares the answers with `applies_if` in `playbook.yaml`. A wrong side or a disagreement goes to a person. In both later real runs the cap went to "Needs your call" with a 12-month draft.
+
+## 6. Terms that no rule covers were skipped
+- **Saw:** The first finished run did not mention the 2% late interest or the exclusion of indirect damages.
+- **Cause:** Finding them was one line at the end of the reviewer's prompt, and nothing checked that it had been done.
+- **Fix:** Partial, still open. A separate gap check must now answer for every clause, and code rejects the answer if a clause is missing. The next real run caught the interest but not the damages exclusion. We then made the model name the rule that covers each term. The run after that caught neither, and that is the saved run. Code can prove that every clause was answered for, but not that the answer was right.
+
+## 7. An edit that met half a rule was marked ready
+- **Saw:** The auto-renewal edit changed 10 days to 30 but left out "cancellable without penalty". The second model still passed it.
+- **Cause:** The rule asks for two things and was judged as one.
+- **Fix:** Rules can now list `parts`. The drafter sees them, the second model judges the edit against each part separately, and every part must pass. Both later real runs drafted both halves.
