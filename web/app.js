@@ -400,7 +400,7 @@ $("role").addEventListener("change", () => { if (current()) drawStatus(current()
     ({ samples, rules } = await r.json());
   } catch { say("alert", "The page could not load its samples. Please reload."); }
   $("source").replaceChildren(...samples.map((s) => el("option", { value: s.id }, s.name)),
-    el("option", { value: "upload" }, "Upload a Word file"), el("option", { value: "paste" }, "Paste text"));
+    el("option", { value: "upload" }, "Upload a Word or PDF file"), el("option", { value: "paste" }, "Paste text"));
   for (const s of samples) if (s.review) sessions[s.id] = makeSession(s.review, { saved: true, text: s.text, file: null, name: s.name });
   draw();
 })();
