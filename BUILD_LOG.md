@@ -30,9 +30,21 @@ Real failures only, written as they happened. Format: what we saw, the cause, th
 ## 6. Terms that no rule covers were skipped
 - **Saw:** The first finished run did not mention the 2% late interest or the exclusion of indirect damages.
 - **Cause:** Finding them was one line at the end of the reviewer's prompt, and nothing checked that it had been done.
-- **Fix:** Partial, still open. A separate gap check must now answer for every clause, and code rejects the answer if a clause is missing. The next real run caught the interest but not the damages exclusion. We then made the model name the rule that covers each term. The run after that caught neither, and that is the saved run. Code can prove that every clause was answered for, but not that the answer was right.
+- **Fix, first two tries:** A separate gap check had to answer for every clause, and code rejected the answer if a clause was missing. The next real run caught the interest but not the damages exclusion. We then made the model name the rule that covers each term. The run after that caught neither.
+- **Fix, third try:** Code no longer trusts the word "covered". A term counts as covered only if the reviewer quoted the same text under that same rule. Anything else goes to a person. This step also uses medium reasoning effort. The next real run caught both terms, and that is the saved run.
+- **Still true:** Code cannot notice a term the model never lists. The stricter check also adds extra cards: two in the saved run, on data ownership and governing law. Their label says no rule covers them, although the model had linked the same text to a rule as well.
 
 ## 7. An edit that met half a rule was marked ready
 - **Saw:** The auto-renewal edit changed 10 days to 30 but left out "cancellable without penalty". The second model still passed it.
 - **Cause:** The rule asks for two things and was judged as one.
 - **Fix:** Rules can now list `parts`. The drafter sees them, the second model judges the edit against each part separately, and every part must pass. Both later real runs drafted both halves.
+
+## 8. The liability card argued with itself
+- **Saw:** The card showed the reviewer's reason, "within the 12-month limit", above a line saying the playbook does not settle it. It also said the second model disagreed, when both models had said compliant.
+- **Cause:** Code changed the verdict to unclear but kept the reviewer's reason, and compared the second model with the changed verdict.
+- **Fix:** When the rule was not written for the case, the card shows only the code's explanation. The second model is compared with the reviewer's own verdict.
+
+## 9. Edits lost their full stop
+- **Saw:** The auto-renewal quote ended with a full stop and the edit did not, so the new wording ran into the next sentence.
+- **Cause:** The model often drops the last mark, and no check looked at it.
+- **Fix:** `tidy_end` in `checks.py` puts back a mark the quote had, and removes one the contract already has right after the quote.

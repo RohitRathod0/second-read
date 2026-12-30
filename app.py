@@ -132,7 +132,8 @@ for route, name, blurb in GROUPS:
     for f in group:
         where = f"Clause {f.clause_id}" if f.clause_id else "Not found"
         with st.expander(f"{where}: {f.title}", expanded=True):
-            st.write(f.reason)
+            if f.reason != f.why_route:
+                st.write(f.reason)
             st.write(f"**Why it is here:** {f.why_route}.")
             if f.rule_id:
                 st.caption("Playbook: " + PLAYBOOK[f.rule_id]["rule"])

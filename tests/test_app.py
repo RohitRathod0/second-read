@@ -90,7 +90,7 @@ def test_provider_error_is_short_and_logged(monkeypatch, home, caplog):
 def test_second_model_error_is_short_and_logged(monkeypatch, home, caplog):
     fake = FakeModels()
 
-    def call(role, messages, tools, model=None):
+    def call(role, messages, tools, model=None, effort=None):
         if role == "check":
             raise llm.LLMError("groq: 429 quota detail")
         return fake(role, messages, tools)

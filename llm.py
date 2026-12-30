@@ -81,7 +81,7 @@ def _wait(response, attempt):
     time.sleep(min(float(after), MAX_WAIT) if after.replace(".", "", 1).isdigit() else WAITS[attempt])
 
 
-def _call(role, messages, tools, model=None):
+def _call(role, messages, tools, model=None, effort=None):
     """The only function that touches the network. Tests replace it."""
     c = config(role)
     model = model or c["model"]
@@ -89,6 +89,8 @@ def _call(role, messages, tools, model=None):
     if not key:
         raise LLMError(f"{c['key']} is not set")
     body = {"model": model, "messages": messages, "tools": tools, "tool_choice": "auto", **c["extra"]}
+    if effort and "reasoning_effort" in body:
+        body["reasoning_effort"] = effort
     for attempt in range(len(WAITS) + 1):
         r, retry, error = None, False, LLMError
         try:
@@ -151,7 +153,8 @@ def track_models():
     return used
 
 
-def run_agent(role, system, user, submit, validate, tools=(), handlers=None, on_event=None, model=None):
+def run_agent(role, system, user, submit, validate, tools=(), handlers=None, on_event=None, model=None,
+              effort=None):
     """Let the model call tools until it submits an answer that passes `validate`.
 
     validate(args) returns (result, error). An error goes back to the model to fix.
@@ -160,7 +163,7 @@ def run_agent(role, system, user, submit, validate, tools=(), handlers=None, on_
     submit_name = submit["function"]["name"]
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     for _ in range(MAX_STEPS):
-        reply = _call(role, messages, [*tools, submit], model)
+        reply = _call(role, messages, [*tools, submit], model, effort)
         messages.append(_keep(reply))
         if not reply.tool_calls:
             messages.append({"role": "user", "content": f"Answer by calling {submit_name}."})

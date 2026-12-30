@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+import checks
 import llm
 from fakes import EDITS, ITEMS, OTHER, FakeModels, item
 from pipeline import run_review
@@ -66,7 +67,7 @@ def test_second_model_disagreement_goes_to_a_person(monkeypatch):
 def test_second_model_down_approves_nothing(monkeypatch):
     fake = FakeModels()
 
-    def call(role, messages, tools, model=None):
+    def call(role, messages, tools, model=None, effort=None):
         if role == "check":
             raise llm.LLMError("groq: 429")
         return fake(role, messages, tools)
@@ -132,6 +133,58 @@ def test_only_terms_no_rule_covers_are_added(monkeypatch):
     other = {**OTHER, "2": [covered, *OTHER["2"]]}
     review, _, _ = run(monkeypatch, other=other, covered={covered: "payment_terms"})
     assert [f.quote for f in review.findings if f.rule_id is None] == [q for qs in OTHER.values() for q in qs]
+
+
+def test_covered_claim_needs_the_same_words_under_that_rule(monkeypatch):
+    damages = OTHER["3"][0]
+    # The model says a rule covers it, but the reviewer never quoted these words under that rule.
+    review, _, fake = run(monkeypatch, covered={damages: "liability_cap"})
+    card = next(f for f in review.findings if f.quote == damages)
+    assert card.route == "needs_call" and "Liability cap" in card.why_route
+    assert fake.efforts["submit_other_terms"] == "medium" and fake.efforts["submit_review"] is None
+    # The right words under another rule do not count either.
+    quote = "within 15 days of receipt"
+    review, _, _ = run(monkeypatch, other={"2": [quote[:-8]]}, covered={quote[:-8]: "auto_renewal"})
+    assert [f.quote for f in review.findings if f.rule_id is None] == [quote[:-8]]
+
+
+def test_one_term_gives_one_card(monkeypatch):
+    interest, damages = OTHER["2"][0], OTHER["3"][0]
+    other = {"2": [interest, interest + ".", "accrue interest at 2% per month", "within 15 days of receipt"], "3": [damages]}
+    review, _, _ = run(monkeypatch, other=other)
+    assert [f.quote for f in review.findings if f.rule_id is None] == [interest + ".", damages]
+
+
+# ---------- the liability card ----------
+
+def test_card_shows_the_codes_reason_and_compares_the_first_verdict(monkeypatch):
+    items = swap("liability_cap", verdict="compliant")
+    _, f, _ = run(monkeypatch, items=items, judge=lambda p: "compliant")
+    card = f["liability_cap"]
+    assert card.route == "needs_call" and card.reason == card.why_route != "liability_cap reason"
+    assert next(c for c in card.checks if c.name == "Second model agrees").passed
+    _, f, _ = run(monkeypatch, items=items, judge=lambda p: "breach")
+    assert next(c for c in f["liability_cap"].checks if c.name == "Second model agrees").note == "It said breach, not compliant"
+    assert f["payment_terms"].reason == "payment_terms reason"
+
+
+# ---------- the end of an edit ----------
+
+@pytest.mark.parametrize("quote,new,want", [
+    ("pay in 5 days.", "pay in 30 days", "pay in 30 days."),   # full stop lost
+    ("pay in 5 days", "pay in 30 days.", "pay in 30 days"),    # full stop doubled
+    ("pay in 5 days.", "pay in 30 days.", "pay in 30 days."),
+    ("pay in 5 days", "pay in 30 days", "pay in 30 days"),
+    ("pay in 5 days.", "", ""),
+])
+def test_edit_ends_like_the_contract(quote, new, want):
+    assert checks.tidy_end("Buyer shall pay in 5 days. Then rest.", quote, new) == want
+
+
+def test_lost_full_stop_is_put_back_in_the_review(monkeypatch):
+    items = swap("payment_terms", quote="within 15 days of receipt.")
+    _, f, _ = run(monkeypatch, items=items)
+    assert f["payment_terms"].replacement == EDITS["payment_terms"] + "." and f["payment_terms"].route == "escalate"
 
 
 # ---------- rules with several parts ----------

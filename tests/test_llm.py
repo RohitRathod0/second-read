@@ -59,6 +59,13 @@ def test_each_role_uses_its_provider_and_keeps_signatures(server, role, provider
     assert server[1].get("reasoning_effort") == ("low" if provider == "gemini" else None)
 
 
+def test_a_step_can_ask_for_more_effort_on_gemini_only(server):
+    submit = llm.tool("submit", "", {"answer": {"type": "integer"}}, ["answer"])
+    for role in ("main", "check"):
+        llm._call(role, [{"role": "user", "content": "u"}], [submit], effort="medium")
+    assert [s.get("reasoning_effort") for s in server] == ["medium", None]
+
+
 def test_roles_can_be_swapped(monkeypatch):
     monkeypatch.setenv("MAIN_PROVIDER", "groq")
     assert llm.config("main")["name"] == "groq"
