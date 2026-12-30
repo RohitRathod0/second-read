@@ -54,6 +54,53 @@ One saved run of each sample, kept as the models produced it. The page shows the
 
 ## How it works
 
+```mermaid
+flowchart TD
+    IN["Contract<br/>pasted text, Word or PDF"]:::person
+    SPLIT["Splitter<br/>breaks it into clauses"]:::code
+    PB[("playbook.yaml<br/>Zycus's rules")]:::code
+    REV["Reviewer agent<br/>Gemini"]:::gemini
+    GAP["Gap check<br/>Gemini"]:::gemini
+    MERGE["Compare and merge<br/>one passage, one finding"]:::code
+    DRAFT["Drafter agent<br/>Gemini"]:::gemini
+    JUDGE["Second opinion<br/>Groq"]:::groq
+    GATE{"Gate<br/>five checks in code"}:::code
+    MEETS["Meets the rules"]:::code
+    READY["Simple fixes"]:::person
+    SENIOR["Needs senior approval"]:::person
+    CALL["Needs your decision"]:::person
+    HUMAN["A person accepts, edits<br/>or keeps the original"]:::person
+    OUT["Word file with<br/>tracked changes"]:::code
+
+    IN --> SPLIT
+    SPLIT --> REV
+    SPLIT --> GAP
+    PB -. "looked up with tools" .-> REV
+    REV -- "findings on each rule" --> MERGE
+    GAP -- "terms that hurt Zycus" --> MERGE
+    MERGE -- "wording to fix" --> DRAFT
+    MERGE -- "original clauses" --> JUDGE
+    DRAFT -- "edited clauses" --> JUDGE
+    JUDGE -. "one retry for a bad draft" .-> DRAFT
+    JUDGE --> GATE
+    GATE -- "no change needed" --> MEETS
+    GATE -- "sure, routine rule" --> READY
+    GATE -- "sure, serious rule" --> SENIOR
+    GATE -- "a check failed" --> CALL
+    DRAFT -- "no rule covers it" --> CALL
+    READY --> HUMAN
+    SENIOR --> HUMAN
+    CALL --> HUMAN
+    HUMAN --> OUT
+
+    classDef gemini fill:#dbe6fb,stroke:#1f4079,color:#14213d
+    classDef groq fill:#fbe8c6,stroke:#8a5300,color:#3d2600
+    classDef code fill:#ececec,stroke:#666666,color:#222222
+    classDef person fill:#d9f0df,stroke:#2b6b3f,color:#12351d
+```
+
+Blue is Gemini, orange is Groq, grey is plain code, and green is where people come in.
+
 | Step | File | What it does |
 | --- | --- | --- |
 | 1. Splitter | `contract_io.py` | Breaks the contract into clauses (code) |
