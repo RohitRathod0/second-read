@@ -73,6 +73,7 @@ def test_review_streams_steps_then_the_result(web, fake, source):
     assert r.headers["content-type"].startswith("application/x-ndjson")
     assert {line["type"] for line in lines[:-1]} == {"step"} and {"Reviewer", "Gap check", "Drafter", "Second opinion"} == {
         line["agent"] for line in lines[:-1]}
+    assert [line["agent"] for line in lines[:-1] if line["done"]] == ["Reviewer", "Gap check", "Drafter", "Second opinion"]
     routes = [f["route"] for f in lines[-1]["review"]["findings"]]
     assert [routes.count(x) for x in ("ready", "escalate", "needs_call")] == [2, 3, 4]
     assert bool(lines[-1]["notices"]) == (source == "file")
@@ -144,6 +145,15 @@ def test_export_reports_edits_it_could_not_place(web):
 def test_export_refuses_bad_edits(web, edits, words):
     r = export(web, edits)
     assert r.status_code == 400 and words in r.json()["error"]
+
+
+def test_page_starts_with_a_choice_and_never_offers_the_vendor_role(web):
+    page = web.get("/").text
+    for words in ("Try the sample contract", "Upload Word or PDF", "Paste text", "Review this contract", "Zycus is the customer in this contract"):
+        assert words in page
+    assert "<select" not in page and "Vendor" not in page
+    script = web.get("/static/app.js").text
+    assert 'form.set("role", "Customer")' in script and "innerHTML" not in script
 
 
 def test_saved_runs_from_before_new_fields_still_load(web, monkeypatch, tmp_path):

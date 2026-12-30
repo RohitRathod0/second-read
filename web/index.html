@@ -4,73 +4,109 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Second Read</title>
-<meta name="description" content="Reviews a vendor's contract against the Zycus playbook and asks a person about anything it cannot prove.">
+<meta name="description" content="Check a vendor contract against Zycus's contract rules before you sign.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/static/style.css">
 <script src="/static/app.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#findings">Skip to the findings</a>
-
 <header>
-  <div class="brand">
-    <h1>Second Read</h1>
-    <p>Edits only what it can prove, and asks you about the rest.</p>
-  </div>
-  <form id="controls">
-    <div class="field">
-      <label for="source">Contract</label>
-      <select id="source"></select>
-    </div>
-    <div class="field">
-      <label for="role">Zycus is the</label>
-      <select id="role"><option>Customer</option><option>Vendor</option></select>
-    </div>
-    <button type="submit" id="review" class="primary">Review contract</button>
-    <div id="upload" class="wide" hidden>
-      <label for="file">Word or PDF file (.docx or .pdf, up to 2 MB, PDF up to 50 pages)</label>
-      <input type="file" id="file" accept=".docx,.pdf">
-    </div>
-    <div id="paste" class="wide" hidden>
-      <label for="text">Contract text</label>
-      <textarea id="text" rows="7"></textarea>
-    </div>
-    <p id="privacy" class="wide quiet" hidden>The text is sent to Google and Groq for review. Do not use a confidential contract.</p>
-  </form>
+  <h1>Second Read</h1>
+  <ol id="stepper" aria-label="Progress">
+    <li data-step="1">1 Choose</li>
+    <li data-step="2">2 Review</li>
+    <li data-step="3">3 Decide</li>
+  </ol>
 </header>
 
 <main>
-  <div id="alert" role="alert"></div>
-  <p id="status" role="status"></p>
-  <ul id="notices"></ul>
+  <section id="step1" class="narrow" aria-labelledby="title1">
+    <h2 id="title1" tabindex="-1">Check a vendor contract before you sign</h2>
+    <p class="lead">The AI compares it with Zycus's contract rules, rewrites risky clauses and asks you when it is not sure.</p>
+    <form id="choose" novalidate>
+      <fieldset>
+        <legend>Which contract?</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="source" value="northwind" checked> <span>Try the sample contract</span></label>
+          <label class="choice"><input type="radio" name="source" value="upload"> <span>Upload Word or PDF</span></label>
+          <label class="choice"><input type="radio" name="source" value="paste"> <span>Paste text</span></label>
+        </div>
+        <details id="more">
+          <summary>More samples</summary>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="source" value="compliant"> <span>A contract that follows the rules</span></label>
+            <label class="choice"><input type="radio" name="source" value="vague"> <span>A contract with vague wording</span></label>
+          </div>
+        </details>
+      </fieldset>
 
-  <section id="progress" aria-labelledby="progress-title" hidden>
-    <h2 id="progress-title">Reviewing the contract</h2>
-    <p class="quiet">This usually takes 10 to 30 seconds.</p>
-    <ol id="steps" aria-live="polite"></ol>
+      <div id="panel-sample">
+        <p class="label" id="preview-label">The contract</p>
+        <div id="preview" role="region" aria-labelledby="preview-label" tabindex="0"></div>
+      </div>
+      <div id="panel-upload" hidden>
+        <label class="label" for="file">Word or PDF file (.docx or .pdf, up to 2 MB, PDF up to 50 pages)</label>
+        <input type="file" id="file" accept=".docx,.pdf">
+      </div>
+      <div id="panel-paste" hidden>
+        <label class="label" for="text">Contract text</label>
+        <textarea id="text" rows="10"></textarea>
+      </div>
+      <p id="privacy" class="quiet" hidden>The text is sent to Google and Groq for review. Do not use a confidential contract.</p>
+      <p>Zycus is the customer in this contract.</p>
+
+      <p id="choose-error" class="problem" role="alert"></p>
+      <div class="go">
+        <button type="submit" class="primary big">Review this contract</button>
+        <p class="quiet">Takes about 30 seconds</p>
+        <button type="button" class="link see-saved">See a saved example instead</button>
+      </div>
+    </form>
   </section>
 
-  <div id="results" hidden>
-    <div id="counts" role="group" aria-label="Show findings by result"></div>
-    <nav id="jump" aria-label="On this page"><a href="#contract">Contract</a> <a href="#findings">Findings</a></nav>
-    <div id="panes">
-      <section id="contract" aria-labelledby="contract-title" tabindex="-1">
-        <h2 id="contract-title">The contract</h2>
+  <section id="step2" class="narrow" aria-labelledby="title2" hidden>
+    <h2 id="title2" tabindex="-1">Reviewing the contract</h2>
+    <div id="working">
+      <ol id="phases"></ol>
+      <p id="phase-now" class="vh" role="status"></p>
+    </div>
+    <div id="failed" hidden>
+      <p id="review-error" class="problem" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="again" class="primary">Try again</button>
+        <button type="button" class="start-over">Choose another contract</button>
+      </div>
+      <button type="button" class="link see-saved">See a saved example instead</button>
+    </div>
+  </section>
+
+  <section id="step3" aria-labelledby="title3" hidden>
+    <div class="top">
+      <div>
+        <h2 id="title3" tabindex="-1"></h2>
+        <p id="origin"></p>
+        <ul id="notices"></ul>
+      </div>
+      <button type="button" class="start-over">Start over</button>
+    </div>
+    <div id="views" role="group" aria-label="What to show">
+      <button type="button" data-view="cards" aria-pressed="true">What to look at</button>
+      <button type="button" data-view="contract" aria-pressed="false">The contract</button>
+    </div>
+    <div id="panes" data-view="cards">
+      <section id="contract" aria-labelledby="contract-title">
+        <h3 id="contract-title">The contract</h3>
         <div id="clauses"></div>
       </section>
-      <section id="findings" aria-labelledby="findings-title" tabindex="-1">
-        <h2 id="findings-title">Findings</h2>
-        <p id="filter-note" hidden></p>
-        <div id="cards"></div>
-      </section>
+      <section id="findings" aria-label="What to look at"></section>
     </div>
-  </div>
+  </section>
 </main>
 
 <footer id="bar" hidden>
   <p id="decided" role="status"></p>
-  <p id="bar-note" role="alert"></p>
-  <button type="button" id="download" class="primary">Download Word file</button>
+  <p id="bar-note" role="status"></p>
+  <button type="button" id="download" class="primary" aria-describedby="bar-note">Download Word file</button>
 </footer>
 <noscript><p>Second Read needs JavaScript.</p></noscript>
 </body>

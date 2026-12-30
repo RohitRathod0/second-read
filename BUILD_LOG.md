@@ -66,3 +66,8 @@ Real failures only, written as they happened. Format: what we saw, the cause, th
 - **Saw:** A PDF of the assignment pack printed from Chrome came back starting at clause 5. The hand-made test PDFs had all passed.
 - **Cause:** The contract title was found by looking for a line in capitals. "12/30/26, 3:25 PM", printed at the foot of the page, counts as capitals.
 - **Fix:** The title must come before the first numbered clause, and page dates, addresses and repeated headers are removed. Tests cover both.
+
+## 13. The page confused first-time users
+- **Saw:** People opening the page for the first time did not know what to do.
+- **Cause:** It opened on a finished saved review, with the contract, all nine cards and the controls on one screen.
+- **Fix:** The page now shows one step at a time: choose, review, decide. Saved results appear only when asked, and one card is open at a time.

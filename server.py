@@ -176,7 +176,7 @@ def stream(text, role, notices):
 
     def on_event(agent, name, output):
         failed = isinstance(output, dict) and output.get("error")
-        lines.put({"type": "step", "agent": agent,
+        lines.put({"type": "step", "agent": agent, "done": name.startswith("submit_") and not failed,
                    "text": "was asked to correct its answer" if failed else STEPS.get(name, "took a step")})
 
     def work():

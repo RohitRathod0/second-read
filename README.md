@@ -4,6 +4,16 @@ A redlining agent that knows when to ask. It reviews a vendor's contract against
 
 Built for Track B of the Zycus Product Intern assignment.
 
+## Test it in 2 minutes
+
+1. Open the app link. To use your own computer instead, follow "Run it" below and open http://127.0.0.1:8000.
+2. Keep "Try the sample contract" selected and press "Review this contract". It takes about 30 seconds.
+3. Press "Accept change" on the first card.
+4. Press "Download Word file" and open it in Word. The change is there as a tracked change.
+5. Press "Start over" and choose "Paste text". Paste the text of `samples/northwind.txt` with "15 days" changed to "45 days", and review it. Payment terms should now be listed under "Meets the rules".
+
+If a live review fails, "See a saved example instead" shows an earlier real run.
+
 ## Run it
 
 ```
@@ -32,9 +42,9 @@ Import this repo as one project. `server.py` holds the FastAPI app and also serv
 
 ## Results with real models
 
-One saved run of each sample, kept as the models produced it. The page shows these runs. The compliant and vague runs were made just before the last two changes (entries 7 and 11 in `BUILD_LOG.md`).
+One saved run of each sample, kept as the models produced it. The page shows them only when asked, labelled "Saved example, not live". The compliant and vague runs were made just before the last two changes (entries 7 and 11 in `BUILD_LOG.md`).
 
-| Sample | Ready | Escalate | Needs your call | Meets | Notes |
+| Sample | Simple fixes | Needs senior approval | Needs your decision | Meets the rules | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Northwind | 2 | 3 | 4 | 0 | All seven rules and both uncovered terms were found. Governing law and the late interest each have a [blank] that a person must fill in |
 | Fully compliant | 0 | 0 | 1 | 7 | No rule edits, as hoped. The one card is a false alarm: it flags a data clause that is fine for Zycus |
@@ -53,7 +63,7 @@ One saved run of each sample, kept as the models produced it. The page shows the
 
 `pipeline.py` connects the steps. `server.py` serves them, and `web/` is the page. `llm.py` holds the setup for both providers. If the Gemini model stays busy after two retries, that step restarts once on a second Gemini model. The result shows which model was used.
 
-The page opens on the saved Northwind run, so looking at it uses no tokens. The page and the server both refuse two edits to the same words.
+The page shows one step at a time: choose a contract, watch the review, decide on each finding. Saved examples use no tokens. The page and the server both refuse two edits to the same words.
 
 Contracts can be pasted, or uploaded as .docx or .pdf. A PDF has no Word layout to keep, so its download is a new Word file with the same text and tracked changes. If the upload is Zycus's assignment pack, only the contract section is read, so the answer section never reaches a model.
 
@@ -71,13 +81,13 @@ Contracts can be pasted, or uploaded as .docx or .pdf. A PDF has no Word layout 
 
 | Result | Meaning |
 | --- | --- |
-| Ready to accept | Sure, and the rule is routine |
-| Escalate | Sure, but a senior person must approve |
-| Needs your call | A check failed, or no rule covers the term |
+| Simple fixes | Sure, and the rule is routine |
+| Needs senior approval | Sure, but a senior person must approve |
+| Needs your decision | A check failed, or no rule covers the term |
 
 **How serious is it?** Code sets this from the same playbook setting: `suggest` is "Minor, negotiable", `escalate` is "Serious", and a term with no rule is "Not rated by the playbook".
 
-Wording for a term no rule covers is labelled "Suggestion, not backed by a playbook rule". It always needs your call, and the second model does not check it. If the model makes up a number there, code replaces it with [NUMBER], and the edit cannot be accepted until someone fills it in.
+Wording for a term no rule covers is labelled "Suggestion, not backed by a playbook rule". It always needs your decision, and the second model does not check it. If the model makes up a number there, code replaces it with [NUMBER], and the edit cannot be accepted until someone fills it in.
 
 If the second model is down, nothing is approved. If the reviewer skips a rule, the app says so.
 
@@ -95,7 +105,8 @@ The rule text is Zycus's own. The `authority`, `limit`, `question`, `applies_if`
 
 ## Limits
 
-- "Ready to accept" can still be wrong. In an earlier run the second model passed an auto-renewal edit that met only half the rule. The word check now catches that case, but only for rules that list words. Read each edit before accepting it.
+- Zycus is always the customer. The app does not review contracts where Zycus is the vendor.
+- A "simple fix" can still be wrong. In an earlier run the second model passed an auto-renewal edit that met only half the rule. The word check now catches that case, but only for rules that list words. Read each edit before accepting it.
 - The gap check can miss terms. It caught both uncovered terms in the saved Northwind run, but earlier versions missed one or both. Read the whole contract, not only the findings.
 - It can also raise a false alarm. In the compliant run it flags a data clause that is fine for Zycus.
 - Drafts can leave a problem in place. In the vague run the data ownership draft still lets the vendor "retain insights".
