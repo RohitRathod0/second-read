@@ -27,7 +27,7 @@ python -m pytest                             # scripted replies, no tokens used
 | --- | --- | --- |
 | 1. Splitter | `contract_io.py` | Breaks the contract into clauses (code) |
 | 2. Reviewer agent, Gemini | `agents.py` | Calls `lookup_playbook` and `compare_to_limit`, then submits findings |
-| 3. Gap check, Gemini | `agents.py` | Goes through every clause for terms that hurt Zycus and that no rule covers |
+| 3. Gap check, Gemini | `agents.py` | Lists every term that hurts Zycus, clause by clause. Code sends it to a person unless the reviewer quoted the same text under the rule that covers it |
 | 4. Drafter agent, Gemini | `agents.py` | Writes the smallest edit that meets every part of the rule, with one retry |
 | 5. Second opinion, Groq | `agents.py` | Judges original clauses and our edits, shuffled and unlabelled |
 | 6. Gate | `checks.py` | Five checks in plain code decide what happens to each finding |
@@ -68,7 +68,8 @@ The rule text is Zycus's own. The `authority`, `limit`, `question`, `applies_if`
 
 ## Limits
 
-- The gap check can miss terms. In the saved Northwind run it missed the 2% late interest and the exclusion of indirect damages. Read the whole contract, not only the findings.
+- The gap check can miss terms. It caught both uncovered terms in the saved Northwind run, but earlier versions missed one or both. Read the whole contract, not only the findings.
+- It can also show one problem twice. In the saved run, data ownership and governing law each have a second card.
 - Reads .docx files and pasted text. No PDFs, and no text inside tables.
 - Refuses files that already have tracked changes.
 - Contract text is sent to Google and Groq, so do not upload confidential contracts.

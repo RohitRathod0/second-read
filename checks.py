@@ -37,22 +37,56 @@ SIDE = {"zycus": "only Zycus's liability", "counterparty": "only the other side'
         "both": "both sides' liability", "not_applicable": "nobody's liability"}
 
 
-def check_clear(item, rule, second_party=None):
-    """second_party: the second model's own answer to the rule's question."""
-    name = "Rule clearly applies"
+def _span(text, quote):
+    """Where the quote sits, not counting punctuation at its ends."""
+    return locate(text, quote.strip(" .,;:"))
+
+
+def uncovered(terms, findings, texts):
+    """The gap check's terms that still need a person, one card for each.
+
+    The model may say a rule covers a term. That only counts if the reviewer quoted the same text under that rule.
+    """
+    kept = []
+    for t in terms:
+        span = _span(texts[t.clause_id], t.quote)
+        same_clause = [(f, _span(texts[f.clause_id], f.quote)) for f in findings if f.clause_id == t.clause_id]
+        if span and any(s and (s[0] <= span[0] and span[1] <= s[1] if f.rule_id == t.covered_by
+                               else s == span and f.verdict != "compliant") for f, s in same_clause):
+            continue
+        for n, k in enumerate(kept):
+            other = _span(texts[k.clause_id], k.quote)
+            if k.clause_id != t.clause_id or not span or not other:
+                continue
+            if (other[0] <= span[0] and span[1] <= other[1]) or (span[0] <= other[0] and other[1] <= span[1]):
+                longer = max(k, t, key=lambda i: len(i.quote))
+                reason = k.reason if t.reason in k.reason else f"{k.reason} {t.reason}"
+                both = k.covered_by if k.covered_by == t.covered_by else None
+                kept[n] = longer.model_copy(update={"reason": reason, "covered_by": both})
+                break
+        else:
+            kept.append(t)
+    return kept
+
+
+def not_for_this_case(item, rule, second_party):
+    """Why the rule cannot be used here, or None. second_party: the second model's own answer to the rule's question."""
     if rule.get("applies_if"):
         first, second = SIDE[item.limited_party], SIDE.get(second_party)
         if second is None:
-            return Check(name=name, passed=False, note=f"The reviewer says this clause limits {first}, and the second "
-                                                       "model was not available to confirm it")
+            return f"The reviewer says this clause limits {first}, and the second model was not available to confirm it"
         if item.limited_party != second_party:
-            return Check(name=name, passed=False, note=f"The reviewer says this clause limits {first}, but the second "
-                                                       f"model says it limits {second}")
+            return f"The reviewer says this clause limits {first}, but the second model says it limits {second}"
         if not rule_applies(rule, second_party):
-            return Check(name=name, passed=False,
-                         note=f"Both models say this clause limits {first}. The rule was written for "
-                              + " or ".join(SIDE[p] for p in rule["applies_if"])
-                              + ", so the playbook does not settle it")
+            return (f"Both models say this clause limits {first}. The rule was written for "
+                    + " or ".join(SIDE[p] for p in rule["applies_if"]) + ", so the playbook does not settle it")
+    return None
+
+
+def check_clear(item, rule, second_party=None):
+    name = "Rule clearly applies"
+    if problem := not_for_this_case(item, rule, second_party):
+        return Check(name=name, passed=False, note=problem)
     if item.verdict == "unclear":
         return Check(name=name, passed=False, note="The contract wording or the rule is not clear enough to decide")
     return Check(name=name, passed=True, note="One rule applies and its meaning is clear")
@@ -76,12 +110,26 @@ def check_number(item, rule):
                  note=f"{v:g} {side} the {word} of {limit['value']}" + ("" if ok else f", but the agent said {item.verdict}"))
 
 
-def check_second(item, verdict):
+def check_second(said, verdict):
+    """said: the reviewer's own verdict, before code changed anything."""
     name = "Second model agrees"
     if verdict is None:
         return Check(name=name, passed=False, note="The second model was not available")
-    ok = verdict == item.verdict
-    return Check(name=name, passed=ok, note=f"It also said {verdict}" if ok else f"It said {verdict}, not {item.verdict}")
+    ok = verdict == said
+    return Check(name=name, passed=ok, note=f"It also said {verdict}" if ok else f"It said {verdict}, not {said}")
+
+
+def tidy_end(clause_text, quote, replacement):
+    """Make the end of an edit fit the text around it."""
+    span, marks = locate(clause_text, quote), ".,;:"
+    if not span or not replacement:
+        return replacement
+    after = clause_text[span[1]:span[1] + 1]
+    if quote[-1] in marks and replacement[-1] not in marks:
+        return replacement + quote[-1]
+    if after and after in marks and quote[-1] not in marks:
+        return replacement.rstrip(after)
+    return replacement
 
 
 def draft_problems(item, replacement, rule, contract_text):

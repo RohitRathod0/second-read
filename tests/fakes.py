@@ -52,10 +52,11 @@ class FakeModels:
         skip_once: a clause id the gap check forgets on its first try."""
         self.items, self.edits, self.judge = items, edits, judge
         self.party, self.other, self.skip_once, self.covered = party, other, skip_once, covered or {}
-        self.calls, self.payloads = [], []
+        self.calls, self.payloads, self.efforts = [], [], {}
 
-    def __call__(self, role, messages, tools, model=None):
+    def __call__(self, role, messages, tools, model=None, effort=None):
         submit = tools[-1]["function"]["name"]
+        self.efforts[submit] = effort
         self.calls.append((role, submit))
         if submit == "submit_review":
             if len(messages) == 2:

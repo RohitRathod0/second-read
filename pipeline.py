@@ -50,15 +50,18 @@ def run_review(text, role, on_event=lambda agent, name, output: None):
     warnings = []
 
     items = agents.review(clauses, role, lambda n, o: on_event("Reviewer", n, o))
-    items += agents.other_terms(clauses, role, lambda n, o: on_event("Gap check", n, o))
+    terms = agents.other_terms(clauses, role, lambda n, o: on_event("Gap check", n, o))
+    items += gatekeeper.uncovered(terms, items, {c.id: c.text for c in clauses})
     for i in items:  # keep the contract's own capitals and punctuation
         span = locate(by_id[i.clause_id].text, i.quote)
         if span:
             i.quote = by_id[i.clause_id].text[slice(*span)]
-        if i.rule_id != "none" and not gatekeeper.rule_applies(PLAYBOOK[i.rule_id], i.limited_party):
-            i.verdict = "unclear"  # the rule was not written for this case, but still draft wording
     named = {f"F{n}": i for n, i in enumerate(items, 1)}
     ruled = {k: i for k, i in named.items() if i.rule_id != "none"}
+    said = {k: i.verdict for k, i in ruled.items()}
+    for i in ruled.values():
+        if not gatekeeper.rule_applies(PLAYBOOK[i.rule_id], i.limited_party):
+            i.verdict = "unclear"  # the rule was not written for this case, but still draft wording
     to_edit = {k: i for k, i in ruled.items()
                if i.verdict in ("breach", "unclear") and locate(by_id[i.clause_id].text, i.quote)}
 
@@ -77,10 +80,11 @@ def run_review(text, role, on_event=lambda agent, name, output: None):
                 + gatekeeper.second_problems(judged))
 
     def draft(keys, notes):
-        return agents.draft([{
+        new = agents.draft([{
             "id": k, "clause": by_id[ruled[k].clause_id].text, "quote": ruled[k].quote,
             "rule": PLAYBOOK[ruled[k].rule_id]["rule"], "parts": parts(k), "reason": ruled[k].reason, "problems": notes.get(k, []),
         } for k in keys], role, lambda n, o: on_event("Drafter", n, o))
+        return {k: gatekeeper.tidy_end(by_id[ruled[k].clause_id].text, ruled[k].quote, new[k]) for k in keys}
 
     def second_opinion(texts):
         try:
@@ -106,7 +110,7 @@ def run_review(text, role, on_event=lambda agent, name, output: None):
     notes = {k: p for k in to_edit if not PLAYBOOK[to_edit[k].rule_id].get("needs_fact")
              and (p := problems(k))}
     if notes:
-        edits.update({k: v for k, v in draft(notes, notes).items() if k in notes})
+        edits.update({k: v for k, v in draft(notes, notes).items()})
         opinions_left = {key: o for key, o in opinions.items() if not (key[1] == "edit" and key[0] in notes)}
         opinions = {**opinions_left, **second_opinion(edited(notes))} if opinions_left else {}
 
@@ -115,14 +119,19 @@ def run_review(text, role, on_event=lambda agent, name, output: None):
         clause = by_id[i.clause_id]
         base = dict(id=k, clause_id=i.clause_id, quote=i.quote, verdict=i.verdict, reason=i.reason)
         if i.rule_id == "none":
-            findings.append(Finding(**base, rule_id=None, title="Not covered by the playbook",
-                                    checks=[gatekeeper.check_quote(i, clause)], route="needs_call",
-                                    why_route="No playbook rule covers this term"))
+            title, why = "Not covered by the playbook", "No playbook rule covers this term"
+            if i.covered_by:
+                title = "Not checked against a rule"
+                why = f"The agent linked this to the {PLAYBOOK[i.covered_by]['title']} rule but did not review these words under it"
+            findings.append(Finding(**base, rule_id=None, title=title, checks=[gatekeeper.check_quote(i, clause)],
+                                    route="needs_call", why_route=why))
             continue
         rule = PLAYBOOK[i.rule_id]
         second = opinions.get((k, "original"))
+        if problem := gatekeeper.not_for_this_case(i, rule, second and second.limited_party):
+            base["reason"] = problem  # the reviewer's reason assumes the rule applies
         done = [gatekeeper.check_quote(i, clause), gatekeeper.check_clear(i, rule, second and second.limited_party),
-                gatekeeper.check_number(i, rule), gatekeeper.check_second(i, second and second.verdict)]
+                gatekeeper.check_number(i, rule), gatekeeper.check_second(said[k], second and second.verdict)]
         if i.verdict == "breach":
             done.append(gatekeeper.check_edit(i, edits.get(k, ""), rule, text, on_edit(k)))
         route, why = gatekeeper.gate(i, done)
