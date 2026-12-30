@@ -54,9 +54,9 @@
    "rule_id": "auto_renewal",
    "title": "Auto-renewal",
    "quote": "automatically renewing for successive 12-month terms unless either party provides written notice of non-renewal at least 10 days prior to the end of the then-current term.",
-   "replacement": "automatically renewing for successive 12-month terms unless either party provides written notice of non-renewal at least 30 days prior to the end of the then-current term without penalty.",
+   "replacement": "automatically renewing for successive 12-month terms unless either party provides written notice of non-renewal at least 30 days prior to the end of the then-current term.",
    "verdict": "breach",
-   "reason": "The auto-renewal notice period is 10 days, which is less than the required 30 days.",
+   "reason": "The auto-renewal notice period is only 10 days instead of the required 30 days.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -85,7 +85,9 @@
     }
    ],
    "route": "ready",
-   "why_route": "All checks passed and this is a routine rule"
+   "why_route": "All checks passed and this is a routine rule",
+   "severity": "Minor, negotiable",
+   "also": []
   },
   {
    "id": "F2",
@@ -95,7 +97,7 @@
    "quote": "Either party may terminate for convenience upon 7 days' written notice.",
    "replacement": "Either party may terminate for convenience upon 30 days' written notice.",
    "verdict": "breach",
-   "reason": "The termination for convenience notice period is 7 days, which is shorter than the required 30 days.",
+   "reason": "The termination for convenience notice period is 7 days, which is less than the required 30 days.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -124,7 +126,9 @@
     }
    ],
    "route": "ready",
-   "why_route": "All checks passed and this is a routine rule"
+   "why_route": "All checks passed and this is a routine rule",
+   "severity": "Minor, negotiable",
+   "also": []
   },
   {
    "id": "F3",
@@ -134,7 +138,7 @@
    "quote": "Customer shall pay all invoiced amounts within 15 days of receipt.",
    "replacement": "Customer shall pay all invoiced amounts within 30 days of receipt.",
    "verdict": "breach",
-   "reason": "Payment terms are Net 15, which is shorter than the required Net 30.",
+   "reason": "Payment terms are Net 15 instead of the required Net 30 or longer.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -163,7 +167,9 @@
     }
    ],
    "route": "escalate",
-   "why_route": "All checks passed, but this rule needs senior approval"
+   "why_route": "All checks passed, but this rule needs senior approval",
+   "severity": "Serious",
+   "also": []
   },
   {
    "id": "F4",
@@ -173,7 +179,7 @@
    "quote": "VENDOR'S TOTAL LIABILITY UNDER THIS AGREEMENT, WHETHER IN CONTRACT, TORT, OR OTHERWISE, SHALL NOT EXCEED THE FEES PAID BY CUSTOMER IN THE THREE (3) MONTHS PRECEDING THE CLAIM.",
    "replacement": "VENDOR'S TOTAL LIABILITY UNDER THIS AGREEMENT, WHETHER IN CONTRACT, TORT, OR OTHERWISE, SHALL NOT EXCEED THE FEES PAID BY CUSTOMER IN THE TWELVE (12) MONTHS PRECEDING THE CLAIM.",
    "verdict": "unclear",
-   "reason": "Both models say this clause limits only the other side's liability. The rule was written for only Zycus's liability or both sides' liability, so the playbook does not settle it",
+   "reason": "Likely deviation: 3 months is below 12 months. A low cap limits what Zycus can recover. The playbook only sets a maximum, so a person must confirm.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -183,7 +189,7 @@
     {
      "name": "Rule clearly applies",
      "passed": false,
-     "note": "Both models say this clause limits only the other side's liability. The rule was written for only Zycus's liability or both sides' liability, so the playbook does not settle it"
+     "note": "Likely deviation: 3 months is below 12 months. A low cap limits what Zycus can recover. The playbook only sets a maximum, so a person must confirm."
     },
     {
      "name": "Code agrees on the number",
@@ -197,7 +203,9 @@
     }
    ],
    "route": "needs_call",
-   "why_route": "Both models say this clause limits only the other side's liability. The rule was written for only Zycus's liability or both sides' liability, so the playbook does not settle it"
+   "why_route": "Likely deviation: 3 months is below 12 months. A low cap limits what Zycus can recover. The playbook only sets a maximum, so a person must confirm.",
+   "severity": "Serious",
+   "also": []
   },
   {
    "id": "F5",
@@ -205,9 +213,9 @@
    "rule_id": "indemnification",
    "title": "Indemnification",
    "quote": "Customer shall indemnify, defend, and hold harmless Vendor from and against any and all claims, damages, liabilities, and expenses arising out of Customer's use of the services. Vendor shall have no indemnification obligations to Customer under this Agreement.",
-   "replacement": "Each party shall indemnify, defend, and hold harmless the other party from and against any and all claims, damages, liabilities, and expenses arising out of its breach of this Agreement.",
+   "replacement": "Each party shall indemnify, defend, and hold harmless the other party from and against any and all third-party claims, damages, liabilities, and expenses arising out of its breach of this Agreement or willful misconduct.",
    "verdict": "breach",
-   "reason": "The indemnification obligation is entirely one-sided in favor of the vendor instead of being mutual.",
+   "reason": "The indemnification obligation is entirely one-sided against Zycus with no protection from the vendor.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -236,17 +244,19 @@
     }
    ],
    "route": "escalate",
-   "why_route": "All checks passed, but this rule needs senior approval"
+   "why_route": "All checks passed, but this rule needs senior approval",
+   "severity": "Serious",
+   "also": []
   },
   {
    "id": "F6",
    "clause_id": "5",
    "rule_id": "data_ownership",
    "title": "Data ownership",
-   "quote": "All data, insights, and derivative works generated through Vendor's platform in connection with the services shall be owned by Vendor",
-   "replacement": "All data, insights, and derivative works generated through Vendor's platform in connection with the services shall be owned by Customer",
+   "quote": "All data, insights, and derivative works generated through Vendor's platform in connection with the services shall be owned by Vendor, and Vendor may use such data to improve its products and services generally.",
+   "replacement": "All data, insights, and derivative works generated through Vendor's platform in connection with the services shall remain the property of Customer, and Vendor may use such data solely to provide the services to Customer.",
    "verdict": "breach",
-   "reason": "The vendor owns all data and derivative works instead of Zycus retaining ownership of its data.",
+   "reason": "Vendor owns all data and insights generated through the platform instead of Zycus retaining ownership.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -275,15 +285,19 @@
     }
    ],
    "route": "escalate",
-   "why_route": "All checks passed, but this rule needs senior approval"
+   "why_route": "All checks passed, but this rule needs senior approval",
+   "severity": "Serious",
+   "also": [
+    "Data ownership is assigned to the vendor instead of remaining with Zycus."
+   ]
   },
   {
    "id": "F7",
    "clause_id": "6",
    "rule_id": "governing_law",
    "title": "Governing law",
-   "quote": "governed by and construed in accordance with the laws of the jurisdiction in which Vendor's headquarters is located",
-   "replacement": "governed by and construed in accordance with the laws of [JURISDICTION]",
+   "quote": "This Agreement shall be governed by and construed in accordance with the laws of the jurisdiction in which Vendor's headquarters is located, and the parties consent to exclusive jurisdiction of the courts located there.",
+   "replacement": "This Agreement shall be governed by and construed in accordance with the laws of [JURISDICTION], and the parties consent to exclusive jurisdiction of the courts located there.",
    "verdict": "breach",
    "reason": "The governing law defaults to the vendor's home jurisdiction rather than a neutral or Zycus-favorable jurisdiction.",
    "checks": [
@@ -314,7 +328,11 @@
     }
    ],
    "route": "needs_call",
-   "why_route": "Someone must decide which jurisdiction Zycus wants, because the playbook does not name one"
+   "why_route": "Someone must decide which jurisdiction Zycus wants, because the playbook does not name one",
+   "severity": "Serious",
+   "also": [
+    "Governing law defaults to the vendor's home jurisdiction rather than a neutral or Zycus-favorable one."
+   ]
   },
   {
    "id": "F8",
@@ -324,7 +342,7 @@
    "quote": "Late payments shall accrue interest at 2% per month.",
    "replacement": "",
    "verdict": "no_rule",
-   "reason": "This imposes a high monthly interest penalty on late payments, increasing costs for Zycus.",
+   "reason": "Late payment interest of 2% per month costs Zycus extra money if a payment is delayed.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -333,7 +351,9 @@
     }
    ],
    "route": "needs_call",
-   "why_route": "No playbook rule covers this term"
+   "why_route": "No playbook rule covers this term",
+   "severity": "Not rated by the playbook",
+   "also": []
   },
   {
    "id": "F9",
@@ -341,9 +361,9 @@
    "rule_id": null,
    "title": "Not covered by the playbook",
    "quote": "IN NO EVENT SHALL VENDOR BE LIABLE FOR ANY INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES.",
-   "replacement": "",
+   "replacement": "IN NO EVENT SHALL EITHER PARTY BE LIABLE FOR ANY INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, EXCEPT IN CONNECTION WITH BREACHES OF CONFIDENTIALITY OR INDEMNIFICATION OBLIGATIONS.",
    "verdict": "no_rule",
-   "reason": "This disclaims Vendor's liability for indirect or consequential damages, limiting Zycus's legal remedies.",
+   "reason": "Excluding indirect and consequential damages limits Zycus's remedies and recovery from the vendor.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -352,45 +372,9 @@
     }
    ],
    "route": "needs_call",
-   "why_route": "No playbook rule covers this term"
-  },
-  {
-   "id": "F10",
-   "clause_id": "5",
-   "rule_id": null,
-   "title": "Not covered by the playbook",
-   "quote": "All data, insights, and derivative works generated through Vendor's platform in connection with the services shall be owned by Vendor, and Vendor may use such data to improve its products and services generally.",
-   "replacement": "",
-   "verdict": "no_rule",
-   "reason": "This transfers ownership of data, insights, and derivative works to Vendor instead of retaining it for Zycus. This gives up Zycus's proprietary rights in data and derivative works generated through the platform.",
-   "checks": [
-    {
-     "name": "Quote is in the contract",
-     "passed": true,
-     "note": "Found word for word"
-    }
-   ],
-   "route": "needs_call",
-   "why_route": "No playbook rule covers this term"
-  },
-  {
-   "id": "F11",
-   "clause_id": "6",
-   "rule_id": null,
-   "title": "Not covered by the playbook",
-   "quote": "This Agreement shall be governed by and construed in accordance with the laws of the jurisdiction in which Vendor's headquarters is located, and the parties consent to exclusive jurisdiction of the courts located there.",
-   "replacement": "",
-   "verdict": "no_rule",
-   "reason": "This sets the governing law and jurisdiction to the vendor's home jurisdiction instead of a neutral one. This forces Zycus to litigate in the vendor's home jurisdiction, restricting Zycus's legal remedies and increasing litigation burden.",
-   "checks": [
-    {
-     "name": "Quote is in the contract",
-     "passed": true,
-     "note": "Found word for word"
-    }
-   ],
-   "route": "needs_call",
-   "why_route": "No playbook rule covers this term"
+   "why_route": "No playbook rule covers this term",
+   "severity": "Not rated by the playbook",
+   "also": []
   }
  ],
  "models": {
@@ -398,6 +382,6 @@
   "check": "groq / openai/gpt-oss-120b"
  },
  "warnings": [],
- "seconds": 15.4,
- "created": "30 Dec 2026, 15:08"
+ "seconds": 13.9,
+ "created": "30 Dec 2026, 15:27"
 }

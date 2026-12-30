@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+import agents
 import checks
 import llm
 from fakes import EDITS, ITEMS, OTHER, FakeModels, item
@@ -142,10 +143,10 @@ def test_covered_claim_needs_the_same_words_under_that_rule(monkeypatch):
     card = next(f for f in review.findings if f.quote == damages)
     assert card.route == "needs_call" and "Liability cap" in card.why_route
     assert fake.efforts["submit_other_terms"] == "medium" and fake.efforts["submit_review"] is None
-    # The right words under another rule do not count either.
+    # The right words under another rule do not count either, so the concern joins the finding on those words.
     quote = "within 15 days of receipt"
-    review, _, _ = run(monkeypatch, other={"2": [quote[:-8]]}, covered={quote[:-8]: "auto_renewal"})
-    assert [f.quote for f in review.findings if f.rule_id is None] == [quote[:-8]]
+    review, f, _ = run(monkeypatch, other={"2": [quote[:-8]]}, covered={quote[:-8]: "auto_renewal"})
+    assert f["payment_terms"].also and not [x for x in review.findings if x.rule_id is None]
 
 
 def test_one_term_gives_one_card(monkeypatch):
@@ -200,8 +201,95 @@ def test_edit_must_meet_every_part_of_the_rule(monkeypatch):
     _, f, fake = run(monkeypatch, edits={**EDITS, "auto_renewal": half}, judge=judge)
     assert f["auto_renewal"].route == "needs_call" and parts[1] in f["auto_renewal"].why_route
     drafts = [p for submit, payload in fake.payloads if submit == "submit_edits" for p in payload
-              if p["rule"] == PLAYBOOK["auto_renewal"]["rule"]]
+              if p.get("rule") == PLAYBOOK["auto_renewal"]["rule"]]
     assert len(drafts) == 2 and drafts[0]["parts"] == parts and parts[1] in " ".join(drafts[1]["problems"])
 
     _, f, _ = run(monkeypatch, judge=judge)
     assert f["auto_renewal"].route == "ready"
+
+
+# ---------- one passage, one card ----------
+
+def test_overlapping_term_joins_the_finding(monkeypatch):
+    whole = "Customer shall pay all invoiced amounts within 15 days of receipt."
+    review, f, fake = run(monkeypatch, other={"2": [whole]})
+    card = f["payment_terms"]
+    assert card.quote == whole and card.also == ["no rule covers this"]
+    assert not [x for x in review.findings if x.rule_id is None]
+    job = next(p for submit, payload in fake.payloads if submit == "submit_edits" for p in payload if p["quote"] == whole)
+    assert job["other_concerns"] == card.also
+    asked = [p["rule"] for submit, payload in fake.payloads if submit == "submit_verdicts" for p in payload]
+    assert any("no rule covers this" in r for r in asked)
+
+
+def test_edit_that_leaves_the_other_concern_goes_to_a_person(monkeypatch):
+    def judge(p):
+        if "no rule covers this" in p["rule"]:
+            return "breach"
+        return "compliant" if any(g in p["text"] for g in EDITS.values()) else "breach"
+    _, f, _ = run(monkeypatch, other={"2": ["Customer shall pay all invoiced amounts within 15 days"]}, judge=judge)
+    assert f["payment_terms"].route == "needs_call"
+
+
+def merge(text, findings, terms):
+    def make(kind, quote, verdict="breach"):
+        return agents.Item(clause_id="1", rule_id=kind, quote=quote, verdict=verdict, reason=f"about {quote}")
+    found, texts = [make("payment_terms", *f) for f in findings], {"1": text}
+    left = checks.merge_overlaps(found, [make("none", t, "no_rule") for t in terms], texts)
+    return [f.quote for f in found], [t.quote for t in left]
+
+
+@pytest.mark.parametrize("text,findings,terms,want_found,want_left", [
+    ("one two three four five six", [("two three",)], ["three four five"], ["two three four five"], []),
+    ("one two three four five six", [("two three",)], ["five six"], ["two three"], ["five six"]),
+    # Two findings share a long term. Each grows, and neither runs into the other.
+    ("one two three four five six", [("two",), ("five",)], ["one two three four five six"], ["one two three four", "five six"], []),
+    # A finding that meets its rule gets no edit, so the term is not hidden in it.
+    ("one two three four five six", [("two three", "compliant")], ["three four five"], ["two three"], ["three four five"]),
+    # An edit cannot cross paragraphs in Word, so the rest keeps its own card.
+    ("one two three\nfour five six", [("two three",)], ["two three\nfour five"], ["two three"], ["four five"]),
+])
+def test_merge_never_overlaps_another_finding(text, findings, terms, want_found, want_left):
+    assert merge(text, findings, terms) == (want_found, want_left)
+
+
+# ---------- how a number reads for the other side ----------
+
+def test_low_cap_is_explained_and_the_reading_is_never_shown_to_a_model(monkeypatch):
+    _, f, fake = run(monkeypatch, items=swap("liability_cap", verdict="compliant"), judge=lambda p: "compliant")
+    assert f["liability_cap"].route == "needs_call"
+    assert f["liability_cap"].reason == (
+        "Likely deviation: 3 months is below 12 months. A low cap limits what Zycus can recover. "
+        "The playbook only sets a maximum, so a person must confirm.")
+    assert "other_side" not in fake.seen and PLAYBOOK["liability_cap"]["other_side"]["note"] not in fake.seen
+
+
+@pytest.mark.parametrize("value,starts", [(1, "Likely deviation: 1 month is below 12 months."),
+                                          (24, "Probably fine: 24 months is not below 12 months."), (None, "Both models say")])
+def test_other_side_numbers_come_from_the_finding(value, starts):
+    i = agents.Item(clause_id="1", rule_id="liability_cap", quote=f"fees of {value} months", verdict="unclear", reason="",
+                    contract_value=value, limited_party="counterparty")
+    assert checks.not_for_this_case(i, PLAYBOOK["liability_cap"], "counterparty").startswith(starts)
+
+
+# ---------- suggestions and severity ----------
+
+def test_uncovered_terms_get_a_suggestion_with_blanks(monkeypatch):
+    review, _, _ = run(monkeypatch)
+    cards = [f for f in review.findings if f.rule_id is None]
+    assert [f.replacement for f in cards] == ["Suggested wording with [NUMBER]"] * 2
+    assert {f.route for f in cards} == {"needs_call"}
+
+
+@pytest.mark.parametrize("rate", ["0.5", "1"])  # 1 is in the contract, but only as a clause number
+def test_suggestion_that_invents_a_number_is_dropped(monkeypatch, rate):
+    review, _, fake = run(monkeypatch, suggest=f"interest at {rate}% per month")
+    assert {f.replacement for f in review.findings if f.rule_id is None} == {""}
+    assert [s for _, s in fake.calls].count("submit_edits") == 2
+
+
+def test_severity_is_set_by_code(monkeypatch):
+    review, f, _ = run(monkeypatch, items=[i for i in ITEMS if i["rule_id"] != "governing_law"])
+    assert f["auto_renewal"].severity == "Minor, negotiable" and f["payment_terms"].severity == "Serious"
+    assert f["governing_law"].verdict == "missing" and f["governing_law"].severity == "Serious"
+    assert {x.severity for x in review.findings if x.rule_id is None} == {"Not rated by the playbook"}

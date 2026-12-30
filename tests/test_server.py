@@ -1,16 +1,19 @@
 import io
 import json
+import shutil
 from pathlib import Path
 
 import pytest
 from docx import Document
 from docx.oxml.ns import qn
 from fastapi.testclient import TestClient
+from pypdf import PdfWriter
 
 import contract_io as cio
 import llm
 import server
 from fakes import EDITS, FakeModels
+from pdfs import make_pdf, wrap
 
 ROOT = Path(__file__).parent.parent
 TEXT = (ROOT / "samples" / "northwind.txt").read_text(encoding="utf-8")
@@ -141,3 +144,97 @@ def test_export_reports_edits_it_could_not_place(web):
 def test_export_refuses_bad_edits(web, edits, words):
     r = export(web, edits)
     assert r.status_code == 400 and words in r.json()["error"]
+
+
+def test_saved_runs_from_before_new_fields_still_load(web, monkeypatch, tmp_path):
+    for folder in ("samples", "saved_runs"):
+        shutil.copytree(ROOT / folder, tmp_path / folder)
+    old = json.loads((ROOT / "docs" / "first_run.json").read_text(encoding="utf-8"))
+    assert "severity" not in old["findings"][0] and "also" not in old["findings"][0]
+    (tmp_path / "saved_runs" / "northwind.json").write_text(json.dumps(old), encoding="utf-8")
+    monkeypatch.setattr(server, "HERE", tmp_path)
+    found = web.get("/api/samples").json()["samples"][0]["review"]["findings"]
+    assert {f["severity"] for f in found} == {"Minor, negotiable", "Serious"}
+
+
+# ---------- PDF and the assignment pack ----------
+
+CONTRACT = [p for p in TEXT.splitlines() if p.strip()]
+SECRET = "ANSWERKEY"
+PACK = ["ASSIGNMENT PACK", "1. About this track. Read the pack first.", "2. Zycus standard contract playbook",
+        f"Liability cap must not exceed twelve months. {SECRET}", "3. Sample counterparty-proposed contract (deviates from the playbook)",
+        f"The draft below has several clauses that deviate, and the agent must catch them. {SECRET}", *CONTRACT,
+        "4. What your agent should catch (for reference)", f"Clause 1 has a short notice period. {SECRET}", f"5. Marking. {SECRET}"]
+
+
+def pdf(pages):
+    return {"file": ("c.pdf", make_pdf(pages))}
+
+
+@pytest.mark.parametrize("width", [60, 78, 100])
+def test_pdf_lines_become_one_paragraph_for_each_clause(width):
+    text, empty = cio.open_pdf(make_pdf(wrap(CONTRACT, width)))
+    assert text.splitlines() == CONTRACT and not empty
+
+
+@pytest.mark.parametrize("per_page", [100, 22])
+def test_browser_print_headers_do_not_cut_or_join_the_contract(per_page):
+    pages = [p[1:-1] + ["12/30/26, 3:25 PM", f"https://example.com/pack.html {n}/9"] for n, p in enumerate(wrap(PACK, 70, per_page), 1)]
+    assert cio.open_pdf(make_pdf(pages))[0].splitlines() == CONTRACT
+
+
+def test_stray_capitals_after_the_first_clause_never_cut_clauses_off():
+    text = cio.open_docx(docx("\n".join([*PACK[:7], *CONTRACT[1:4], "3:25 PM", *CONTRACT[4:], *PACK[-3:]]))["file"][1])[1]
+    assert all(c in text for c in CONTRACT[1:]) and SECRET not in text
+
+
+def test_pdf_words_split_over_lines():
+    lines = ["1. Renewal. The parties agree-", "ment is subject to non-", "renewal. This agreement ends within", "30. June is the end date.", "2. Pay."]
+    assert cio.open_pdf(make_pdf([lines]))[0].splitlines() == [
+        "1. Renewal. The parties agreement is subject to non-renewal. This agreement ends within 30. June is the end date.", "2. Pay."]
+
+
+@pytest.mark.parametrize("kind", ["pdf", "docx"])
+def test_answer_section_never_reaches_a_model(web, fake, kind):
+    files = pdf(wrap(PACK)) if kind == "pdf" else docx("\n".join(PACK))
+    _, lines = review(web, files=files)
+    assert lines[-1]["type"] == "result" and lines[-1]["text"].splitlines() == CONTRACT
+    assert SECRET not in fake.seen and "What your agent" not in fake.seen and "deviate" not in fake.seen
+    assert SECRET not in json.dumps(lines)
+    assert any("new Word file" in n for n in lines[-1]["notices"]) == (kind == "pdf")
+
+
+def test_pdf_export_is_a_new_word_file_with_tracked_changes(web, fake):
+    files = pdf(wrap(PACK))
+    found = review(web, files=files)[1][-1]["review"]["findings"]
+    edits = [edit(f["id"], f["clause_id"], f["quote"], f["replacement"]) for f in found if f["route"] in ("ready", "escalate")]
+    r = export(web, edits, files=files)
+    assert r.status_code == 200 and r.headers["x-not-placed"] == ""
+    doc = Document(io.BytesIO(r.content))
+    assert len(list(doc.element.body.iter(qn("w:ins")))) == len(edits) == 5
+    assert SECRET not in "".join(t.text or "" for t in doc.element.body.iter(qn("w:t"), qn("w:delText")))
+
+
+def blank_pdf(pages, password=None):
+    w, out = PdfWriter(), io.BytesIO()
+    for _ in range(pages):
+        w.add_blank_page(595, 842)
+    if password:
+        w.encrypt(password, algorithm="RC4-128")
+    w.write(out)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("data,words", [
+    (blank_pdf(2), "Scanned documents"), (blank_pdf(1, "x"), "encrypted"), (blank_pdf(51), "more than 50 pages"),
+    (b"%PDF-1.4 rubbish", "could not be read"),
+])
+def test_pdfs_that_cannot_be_reviewed(web, fake, data, words):
+    r, _ = review(web, files={"file": ("c.pdf", data)})
+    assert r.status_code == 400 and words in r.json()["error"] and not fake.calls
+
+
+def test_page_without_text_is_reported(web, fake):
+    pages = wrap(CONTRACT)
+    _, lines = review(web, files=pdf([pages[0], [], *pages[1:]]))
+    assert any("page 2" in n for n in lines[-1]["notices"])

@@ -10,11 +10,13 @@ from pathlib import Path
 
 from docx import Document
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, TypeAdapter, ValidationError
 from starlette.formparsers import MultiPartParser
 
+import checks
 import contract_io as cio
 import llm
 from pipeline import run_review
@@ -74,8 +76,6 @@ def take_slot():
 # ---------- reading a request ----------
 
 def read_docx(data):
-    if len(data) > MAX_FILE:
-        raise Problem("This file is larger than 2 MB.", 413)
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             too_big = sum(i.file_size for i in z.infolist()) > MAX_UNZIPPED
@@ -83,33 +83,54 @@ def read_docx(data):
             Document(io.BytesIO(data))
     except Exception:
         log.info("Unreadable upload", exc_info=True)
-        raise Problem("This file could not be read. Please upload a Word .docx file.") from None
+        raise Problem("This file could not be read. Please upload a .docx or .pdf file.") from None
     if too_big:
         raise Problem("This file is too large once opened.", 413)
     try:
-        return cio.open_docx(data)
+        doc, text = cio.open_docx(data)
     except ValueError as e:  # contract_io writes these messages for people
         raise Problem(str(e)) from None
+    return doc, text, ["Text inside tables was not reviewed."] if doc.tables else []
+
+
+def read_pdf(data):
+    try:
+        text, empty = cio.open_pdf(data)
+    except ValueError as e:
+        raise Problem(str(e)) from None
+    except Exception:  # pypdf can fail in many ways on a damaged file
+        log.info("Unreadable PDF", exc_info=True)
+        raise Problem("This PDF could not be read.") from None
+    notices = ["This came from a PDF, so the download is a new Word file with tracked changes. It does not keep the PDF's layout."]
+    if empty:
+        notices.append(f"No readable text on page {', '.join(map(str, empty))}, so it was not reviewed.")
+    return None, text, notices
+
+
+def read_upload(data):
+    """Returns (doc or None, contract text, notices for the visitor)."""
+    if len(data) > MAX_FILE:
+        raise Problem("This file is larger than 2 MB.", 413)
+    return read_pdf(data) if b"%PDF-" in data[:1024] else read_docx(data)
 
 
 async def read_form(request):
-    """Returns (form, doc or None, contract text)."""
+    """Returns (form, doc or None, contract text, notices)."""
     size = request.headers.get("content-length", "")
     if size.isdigit() and int(size) > MAX_BODY:
         raise Problem("This file is larger than 2 MB.", 413)
     form = await request.form()
     upload, sample = form.get("file"), form.get("sample")
     if hasattr(upload, "read"):
-        doc, text = read_docx(await upload.read())
-        return form, doc, text
+        return form, *await run_in_threadpool(read_upload, await upload.read())
     if sample:
         if sample not in SAMPLES:
             raise Problem("Unknown sample.")
-        return form, None, sample_text(sample)
+        return form, None, sample_text(sample), []
     text = form.get("text")
     if not isinstance(text, str) or not text.strip():
         raise Problem("Add a contract first.")
-    return form, None, text
+    return form, None, text, []
 
 
 def split(text):
@@ -140,8 +161,10 @@ def samples():
     out = []
     for name, title in SAMPLES.items():
         saved = HERE / "saved_runs" / f"{name}.json"
-        out.append({"id": name, "name": title, "text": sample_text(name),
-                    "review": json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else None})
+        review = json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else None
+        for f in review["findings"] if review else []:  # runs saved before severity existed
+            f.setdefault("severity", checks.severity(PLAYBOOK.get(f["rule_id"])))
+        out.append({"id": name, "name": title, "text": sample_text(name), "review": review})
     return {"samples": out, "rules": {rid: r["rule"] for rid, r in PLAYBOOK.items()}}
 
 
@@ -182,7 +205,7 @@ def stream(text, role, notices):
 
 @app.post("/api/review")
 async def review(request: Request):
-    form, doc, text = await read_form(request)
+    form, _, text, notices = await read_form(request)
     role = form.get("role")
     if role not in ROLES:
         raise Problem("Say whether Zycus is the Customer or the Vendor.")
@@ -190,7 +213,6 @@ async def review(request: Request):
     if not take_slot():
         raise Problem(f"Today's limit of {DAILY_LIMIT} live reviews has been reached. Please try again tomorrow. "
                       "The saved runs still work.", 429)
-    notices = ["Text inside tables was not reviewed."] if doc and doc.tables else []
     return StreamingResponse(stream(text, role, notices), media_type="application/x-ndjson",
                              headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
@@ -224,7 +246,7 @@ def check_edits(edits, clauses):
 @app.post("/api/export")
 async def export(request: Request):
     """The Word file. The ids of edits that could not be placed are in the X-Not-Placed header."""
-    form, doc, text = await read_form(request)
+    form, doc, text, _ = await read_form(request)
     try:
         edits = TypeAdapter(list[Edit]).validate_json(form.get("edits") or "[]")
     except ValidationError:

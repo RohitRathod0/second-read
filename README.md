@@ -36,9 +36,9 @@ One saved run of each sample, kept as the models produced it. The page shows the
 
 | Sample | Ready | Escalate | Needs your call | Meets | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Northwind | 2 | 3 | 6 | 0 | Two of the six cards overlap a rule finding in the same clause |
-| Fully compliant | 0 | 0 | 1 | 7 | No edits, as hoped. The one card is a false alarm: it flags a data clause that is fine for Zycus |
-| Vague wording | 0 | 0 | 8 | 0 | Nothing was approved. It still drafts wording for a person to consider. One card is a term the reviewer did not quote under any rule: "Vendor may retain insights" |
+| Northwind | 2 | 3 | 4 | 0 | All seven rules and both uncovered terms were found. Two weak spots: the auto-renewal edit is marked ready but leaves out "cancellable without penalty", and the late interest has no suggested wording |
+| Fully compliant | 0 | 0 | 1 | 7 | No rule edits, as hoped. The one card is a false alarm: it flags a data clause that is fine for Zycus |
+| Vague wording | 0 | 0 | 7 | 0 | Nothing was approved. It drafts wording for a person to consider. The data ownership draft still lets the vendor "retain insights" |
 
 ## How it works
 
@@ -46,14 +46,16 @@ One saved run of each sample, kept as the models produced it. The page shows the
 | --- | --- | --- |
 | 1. Splitter | `contract_io.py` | Breaks the contract into clauses (code) |
 | 2. Reviewer agent, Gemini | `agents.py` | Calls `lookup_playbook` and `compare_to_limit`, then submits findings |
-| 3. Gap check, Gemini | `agents.py` | Lists every term that hurts Zycus, clause by clause. Code sends it to a person unless the reviewer quoted the same text under the rule that covers it |
-| 4. Drafter agent, Gemini | `agents.py` | Writes the smallest edit that meets every part of the rule, with one retry |
+| 3. Gap check, Gemini | `agents.py` | Lists every term that hurts Zycus, clause by clause. Code sends it to a person unless the reviewer quoted the same text under the rule that covers it. A term that overlaps a finding joins that finding, so one passage has one card |
+| 4. Drafter agent, Gemini | `agents.py` | Writes the smallest edit that meets every part of the rule, with one retry. For a term no rule covers, suggests safer wording with a [blank] for any new number or choice |
 | 5. Second opinion, Groq | `agents.py` | Judges original clauses and our edits, shuffled and unlabelled |
 | 6. Gate | `checks.py` | Five checks in plain code decide what happens to each finding |
 
 `pipeline.py` connects the steps. `server.py` serves them, and `web/` is the page. `llm.py` holds the setup for both providers. If the Gemini model stays busy after two retries, that step restarts once on a second Gemini model. The result shows which model was used.
 
-The page opens on the saved Northwind run, so looking at it uses no tokens. When a term no rule covers overlaps a rule finding, the page shows it as "Also check in this clause" with no edit box. The page and the server both refuse two edits to the same words.
+The page opens on the saved Northwind run, so looking at it uses no tokens. The page and the server both refuse two edits to the same words.
+
+Contracts can be pasted, or uploaded as .docx or .pdf. A PDF has no Word layout to keep, so its download is a new Word file with the same text and tracked changes. If the upload is Zycus's assignment pack, only the contract section is read, so the answer section never reaches a model.
 
 ## How it decides
 
@@ -73,6 +75,10 @@ The page opens on the saved Northwind run, so looking at it uses no tokens. When
 | Escalate | Sure, but a senior person must approve |
 | Needs your call | A check failed, or no rule covers the term |
 
+**How serious is it?** Code sets this from the same playbook setting: `suggest` is "Minor, negotiable", `escalate` is "Serious", and a term with no rule is "Not rated by the playbook".
+
+Wording for a term no rule covers is labelled "Suggestion, not backed by a playbook rule". It always needs your call, and the second model does not check it.
+
 If the second model is down, nothing is approved. If the reviewer skips a rule, the app says so.
 
 ## The liability cap
@@ -81,15 +87,19 @@ The playbook says the cap "must not exceed 12 months". The sample caps the vendo
 
 Our first real run got this wrong and passed the clause (`docs/first_run.json`). Now both models say whose liability the clause limits, and code decides whether the rule applies. Here it does not, so the app drafts 12 months, which fits both readings, and asks a person.
 
+The card says "Likely deviation: 3 months is below 12 months". **That reading is ours, not Zycus's.** The playbook only sets a maximum. We treat the same 12 months as a minimum when the other side's liability is limited, to explain the finding. It is never shown to a model, and it never decides the result.
+
 ## Our additions to the playbook
 
-The rule text is Zycus's own. The `authority`, `limit`, `question`, `applies_if`, `parts` and `needs_fact` fields in `playbook.yaml` are ours. Legal would own them in a real rollout.
+The rule text is Zycus's own. The `authority`, `limit`, `question`, `applies_if`, `other_side`, `parts` and `needs_fact` fields in `playbook.yaml` are ours. Legal would own them in a real rollout.
 
 ## Limits
 
+- "Ready to accept" can still be wrong. In the saved Northwind run the second model passed an auto-renewal edit that meets only half the rule. Read each edit before accepting it.
 - The gap check can miss terms. It caught both uncovered terms in the saved Northwind run, but earlier versions missed one or both. Read the whole contract, not only the findings.
-- It can also raise a false alarm or show one problem twice, as in the saved runs above.
-- Reads .docx files up to 2 MB and pasted text. No PDFs, and no text inside tables.
+- It can also raise a false alarm, as in the compliant run above.
+- Reads .docx and .pdf files up to 2 MB, PDFs up to 50 pages, and pasted text. No scanned or encrypted PDFs, and no text inside Word tables.
+- PDF text is rebuilt from wrapped lines. Unusual layouts, such as two columns, may come out in the wrong order, so check the contract pane.
 - Refuses files that already have tracked changes.
 - Contract text is sent to Google and Groq, so do not upload confidential contracts.
 - Not legal advice.

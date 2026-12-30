@@ -37,7 +37,8 @@ Real failures only, written as they happened. Format: what we saw, the cause, th
 ## 7. An edit that met half a rule was marked ready
 - **Saw:** The auto-renewal edit changed 10 days to 30 but left out "cancellable without penalty". The second model still passed it.
 - **Cause:** The rule asks for two things and was judged as one.
-- **Fix:** Rules can now list `parts`. The drafter sees them, the second model judges the edit against each part separately, and every part must pass. Both later real runs drafted both halves.
+- **Fix:** Rules can now list `parts`. The drafter sees them, the second model judges the edit against each part separately, and every part must pass. The next runs drafted both halves.
+- **Seen again:** In the last Northwind run the edit left out the penalty half, and the second model called that part compliant although the text does not mention it. The split helps, but it depends on the second model. Still open.
 
 ## 8. The liability card argued with itself
 - **Saw:** The card showed the reviewer's reason, "within the 12-month limit", above a line saying the playbook does not settle it. It also said the second model disagreed, when both models had said compliant.
@@ -48,3 +49,18 @@ Real failures only, written as they happened. Format: what we saw, the cause, th
 - **Saw:** The auto-renewal quote ended with a full stop and the edit did not, so the new wording ran into the next sentence.
 - **Cause:** The model often drops the last mark, and no check looked at it.
 - **Fix:** `tidy_end` in `checks.py` puts back a mark the quote had, and removes one the contract already has right after the quote.
+
+## 10. One passage had two cards
+- **Saw:** Data ownership and governing law each had a rule card and an uncovered-term card on overlapping words. Only one could be edited, and the rule card's edit left the rest of the sentence as it was.
+- **Cause:** The reviewer quoted part of a sentence and the gap check quoted all of it.
+- **Fix:** Code stretches the finding's quote over both, unless that would run into another finding or paragraph. The drafter and the second model get the extra concern too. A finding that meets its rule is never merged, because that would hide the concern.
+
+## 11. A suggestion invented an interest rate
+- **Saw:** For the 2% late interest, the drafter suggested "1% per month" instead of leaving a blank.
+- **Cause:** The check for numbers "from nowhere" compared with the whole contract, and 1 is there as a clause number.
+- **Fix:** A suggestion may only reuse numbers from the words it replaces. In the next run the wording for this term failed the check twice, so code dropped it and the card has no suggestion.
+
+## 12. A print time cut four clauses off a PDF
+- **Saw:** A PDF of the assignment pack printed from Chrome came back starting at clause 5. The hand-made test PDFs had all passed.
+- **Cause:** The contract title was found by looking for a line in capitals. "12/30/26, 3:25 PM", printed at the foot of the page, counts as capitals.
+- **Fix:** The title must come before the first numbered clause, and page dates, addresses and repeated headers are removed. Tests cover both.

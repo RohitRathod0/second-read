@@ -44,16 +44,11 @@ function makeSession(review, extra) {
   const clauses = Object.fromEntries(review.clauses.map((c) => [c.id, c]));
   const items = review.findings.map((f) => ({
     ...f, clause: clauses[f.clause_id], span: f.clause_id ? locate(clauses[f.clause_id].text, f.quote) : null,
-    wording: f.replacement, decision: null, twin: null,
+    wording: f.replacement, decision: null, also: f.also || [],
   }));
-  for (const i of items.filter((x) => !x.rule_id && x.span)) {
-    const near = items.filter((r) => r.rule_id && r.clause_id === i.clause_id && overlap(r.span, i.span) > 0);
-    i.twin = near.sort((a, b) => overlap(b.span, i.span) - overlap(a.span, i.span))[0] || null;
-  }
-  for (const i of items) i.editable = Boolean(i.span) && !i.twin && i.route !== "meets";
+  for (const i of items) i.editable = Boolean(i.span) && i.route !== "meets";
   return { review, items, ...extra };
 }
-const titleOf = (i) => (i.twin ? "Also check in this clause" : i.title);
 const whereOf = (i) => (i.clause ? `Clause ${i.clause_id}` : "Not found in the contract");
 
 /** Why this wording cannot be accepted, or "". */
@@ -63,7 +58,7 @@ function blocked(s, i) {
   if (w.includes("[")) return "Fill in the blank in [brackets] before you accept.";
   if (w === i.quote.trim()) return "This is the same as the contract. Change it, or keep the original.";
   const clash = s.items.find((o) => o !== i && o.decision === "accept" && o.clause_id === i.clause_id && overlap(o.span, i.span) > 0);
-  return clash ? `You already accepted an edit to the same words, under ${titleOf(clash)}. Undo that one first.` : "";
+  return clash ? `You already accepted an edit to the same words, under ${clash.title}. Undo that one first.` : "";
 }
 
 /** Word-by-word difference as text, <del> and <ins> nodes. */
@@ -114,7 +109,7 @@ function drawContract(s) {
   const home = {}; // finding id -> id of the element that shows it in the contract
   $("clauses").replaceChildren(...s.review.clauses.map((c) => {
     const here = s.items.filter((i) => i.clause_id === c.id);
-    const spans = here.filter((i) => i.span).sort((a, b) => Boolean(a.twin) - Boolean(b.twin));
+    const spans = here.filter((i) => i.span).sort((a, b) => (a.route === "meets") - (b.route === "meets"));
     const cuts = [...new Set([0, c.text.length, ...spans.flatMap((i) => i.span)])].sort((a, b) => a - b);
     const pieces = [];
     for (let n = 0; n + 1 < cuts.length; n++) {
@@ -131,20 +126,21 @@ function drawContract(s) {
       p.append(el("a", { class: `term ${owner.route}`, id, href: `#card-${owner.id}`, onclick: jump(`card-${owner.id}`) },
         words, pieces.slice(n + 1).some((o) => o.owner === owner) ? null : el("span", { class: "tag" }, ROUTES[owner.route].tag)));
     }
-    const outcome = here.length ? here.map((i) => `${titleOf(i)}: ${ROUTES[i.route].name}`).join("; ") : "No playbook rule applies";
+    const outcome = here.length ? here.map((i) => `${i.title}: ${ROUTES[i.route].name}`).join("; ") : "No playbook rule applies";
     return el("section", { "aria-label": c.id === "0" ? "Opening" : `Clause ${c.id}` }, p, el("p", { class: "outcome" }, outcome));
   }));
-  for (const i of s.items) i.home = home[i.id] || (i.twin && home[i.twin.id]) || null;
+  for (const i of s.items) i.home = home[i.id] || null;
 }
 
 function drawCard(s, i) {
-  const title = titleOf(i), id = `card-${i.id}`;
+  const title = i.title, id = `card-${i.id}`;
   const card = el("article", { class: `card ${i.route}`, id, tabindex: "-1", "aria-labelledby": `${id}-title` });
   const link = i.home ? el("a", { href: `#${i.home}`, onclick: jump(i.home) }, `${whereOf(i)}, show in contract`) : el("span", {}, whereOf(i));
   card.append(el("p", { class: "meta" }, el("span", { class: "route" }, ROUTES[i.route].name), link),
+    i.severity ? el("p", { class: "severity" }, el("strong", {}, i.route === "meets" ? "Severity if broken: " : "Severity: "), i.severity) : "",
     el("h4", { id: `${id}-title` }, title), el("p", {}, sentence(i.reason)));
-  if (i.twin) card.append(el("p", {}, `This wording overlaps the ${i.twin.title} finding in the same clause. Read both${i.twin.editable ? ", and make any change there" : " before you decide"}.`));
-  else if (i.why_route !== i.reason) card.append(el("p", {}, el("strong", {}, "Why it is here: "), sentence(i.why_route)));
+  if (i.also.length) card.append(el("p", {}, el("strong", {}, "Also in this passage: "), i.also.map(sentence).join(" ")));
+  if (i.why_route !== i.reason) card.append(el("p", {}, el("strong", {}, "Why it is here: "), sentence(i.why_route)));
 
   if (i.editable) drawEditor(s, i, card, title);
   else {
@@ -154,7 +150,7 @@ function drawCard(s, i) {
   if (i.checks.length || rules[i.rule_id]) {
     const word = (c) => (c.passed === true ? "Passed" : c.passed === false ? "Failed" : "Does not apply");
     card.append(el("details", {}, el("summary", {}, "Why the agent decided this"),
-      el("ul", {}, ...i.checks.map((c) => el("li", {}, el("strong", {}, `${word(c)}: `), `${c.name}. ${c.note}.`))),
+      el("ul", {}, ...i.checks.map((c) => el("li", {}, el("strong", {}, `${word(c)}: `), `${c.name}. ${sentence(c.note)}`))),
       rules[i.rule_id] ? el("p", { class: "rule" }, `Playbook rule: ${rules[i.rule_id]}`) : null));
   }
   card.addEventListener("click", (e) => {
@@ -168,7 +164,7 @@ function drawEditor(s, i, card, title) {
   const box = el("textarea", { id: `new-${i.id}`, rows: "3", placeholder: "The agent proposes no wording here. Write your own if you want a change." });
   box.value = i.wording;
   const redraw = () => {
-    caption.textContent = i.wording.trim() ? "Change to the contract" : "Contract says";
+    caption.textContent = !i.wording.trim() ? "Contract says" : i.rule_id ? "Change to the contract" : "Suggestion, not backed by a playbook rule";
     view.replaceChildren(...(i.wording.trim() ? diff(i.quote, i.wording) : [i.quote]));
   };
   redraw();
@@ -273,7 +269,7 @@ function draw() {
   $("results").hidden = $("bar").hidden = !s;
   $("notices").replaceChildren();
   if (!s) {
-    say("status", source === "upload" ? "Choose a Word file, then press Review contract."
+    say("status", source === "upload" ? "Choose a Word or PDF file, then press Review contract."
       : source === "paste" ? "Paste the contract text, then press Review contract." : "There is no saved run for this contract. Press Review contract.");
     return;
   }
@@ -310,7 +306,7 @@ async function runReview() {
   const file = $("file").files[0], text = $("text").value;
   form.set("role", $("role").value);
   if (source === "upload") {
-    if (!file) throw new Error("Choose a Word file first.");
+    if (!file) throw new Error("Choose a Word or PDF file first.");
     if (file.size > 2 * 1024 * 1024) throw new Error("This file is larger than 2 MB.");
     form.set("file", file);
   } else if (source === "paste") {
@@ -390,7 +386,7 @@ $("download").addEventListener("click", async () => {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     if (missed.length) say("bar-note", `Downloaded, but ${plural(missed.length, "edit")} could not be placed: `
-      + missed.map((id) => s.items.find((i) => i.id === id)).filter(Boolean).map((i) => `${titleOf(i)} (${whereOf(i)})`).join(", ") + ".");
+      + missed.map((id) => s.items.find((i) => i.id === id)).filter(Boolean).map((i) => `${i.title} (${whereOf(i)})`).join(", ") + ".");
   } catch (err) { say("bar-note", err.message); }
 });
 

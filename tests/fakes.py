@@ -46,17 +46,21 @@ def reply(*calls):
 class FakeModels:
     """Replaces llm._call."""
 
-    def __init__(self, items=ITEMS, edits=EDITS, judge=None, party="counterparty", other=OTHER, skip_once=None, covered=None):
+    def __init__(self, items=ITEMS, edits=EDITS, judge=None, party="counterparty", other=OTHER, skip_once=None, covered=None,
+                 suggest="Suggested wording with [NUMBER]"):
         """judge: verdict for one payload item. party: the second model's answer to a rule's question.
         covered: {quote: rule id} for terms the gap check says a rule covers.
         skip_once: a clause id the gap check forgets on its first try."""
         self.items, self.edits, self.judge = items, edits, judge
         self.party, self.other, self.skip_once, self.covered = party, other, skip_once, covered or {}
+        self.suggest = suggest  # wording for terms no rule covers
         self.calls, self.payloads, self.efforts = [], [], {}
+        self.seen = ""  # everything any model was sent
 
     def __call__(self, role, messages, tools, model=None, effort=None):
         submit = tools[-1]["function"]["name"]
         self.efforts[submit] = effort
+        self.seen += json.dumps([messages, tools])
         self.calls.append((role, submit))
         if submit == "submit_review":
             if len(messages) == 2:
@@ -74,7 +78,7 @@ class FakeModels:
         if submit == "submit_edits":
             from tools import PLAYBOOK
             by_rule = {PLAYBOOK[r]["rule"]: e for r, e in self.edits.items()}
-            return reply(("submit_edits", {"edits": [{"id": p["id"], "replacement": by_rule[p["rule"]]} for p in payload]}))
+            return reply(("submit_edits", {"edits": [{"id": p["id"], "replacement": by_rule[p["rule"]] if "rule" in p else self.suggest} for p in payload]}))
         good = list(self.edits.values())
         judge = self.judge or (lambda p: "compliant" if any(g in p["text"] for g in good) else "breach")
         return reply(("submit_verdicts", {"verdicts": [

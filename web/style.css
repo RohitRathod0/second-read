@@ -82,6 +82,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 1
 .card.active { box-shadow: 0 0 0 2px var(--c); }
 .card h4 { font-size: 1.1rem; margin: 0; }
 .card .meta { font-size: .85rem; display: flex; flex-wrap: wrap; gap: .25rem .75rem; justify-content: space-between; }
+.card .severity { font-size: .9rem; }
 .card .route { color: var(--c); font-weight: 600; }
 .diff { font: 1rem/1.65 var(--serif); padding: .75rem 1rem; background: var(--page); border: 1px solid var(--line); overflow-wrap: anywhere; }
 .caption { font-size: .8rem; font-weight: 600; color: var(--quiet); margin-bottom: -.4rem; }

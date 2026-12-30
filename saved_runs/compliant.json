@@ -80,7 +80,9 @@
     }
    ],
    "route": "meets",
-   "why_route": "The auto-renewal requires at least 30 days' notice and allows cancellation without penalty, which complies with the playbook."
+   "why_route": "The auto-renewal requires at least 30 days' notice and allows cancellation without penalty, which complies with the playbook.",
+   "severity": "Minor, negotiable",
+   "also": []
   },
   {
    "id": "F2",
@@ -90,7 +92,7 @@
    "quote": "Either party may terminate for convenience upon 30 days' written notice.",
    "replacement": "",
    "verdict": "compliant",
-   "reason": "Termination for convenience requires 30 days' written notice, which meets the 30-day minimum requirement.",
+   "reason": "Termination for convenience requires 30 days' notice, meeting the 30-day requirement.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -114,7 +116,9 @@
     }
    ],
    "route": "meets",
-   "why_route": "Termination for convenience requires 30 days' written notice, which meets the 30-day minimum requirement."
+   "why_route": "Termination for convenience requires 30 days' notice, meeting the 30-day requirement.",
+   "severity": "Minor, negotiable",
+   "also": []
   },
   {
    "id": "F3",
@@ -148,7 +152,9 @@
     }
    ],
    "route": "meets",
-   "why_route": "Payment terms are Net 45, which is longer than 30 days and complies with the playbook."
+   "why_route": "Payment terms are Net 45, which is longer than 30 days and complies with the playbook.",
+   "severity": "Serious",
+   "also": []
   },
   {
    "id": "F4",
@@ -158,7 +164,7 @@
    "quote": "Each party's total liability under this Agreement shall not exceed the fees paid by Customer in the twelve (12) months preceding the claim.",
    "replacement": "",
    "verdict": "compliant",
-   "reason": "The mutual liability cap is limited to 12 months of fees, which meets the playbook rule.",
+   "reason": "The liability cap is set at 12 months of fees, which meets the rule limit.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -182,7 +188,9 @@
     }
    ],
    "route": "meets",
-   "why_route": "The mutual liability cap is limited to 12 months of fees, which meets the playbook rule."
+   "why_route": "The liability cap is set at 12 months of fees, which meets the rule limit.",
+   "severity": "Serious",
+   "also": []
   },
   {
    "id": "F5",
@@ -192,7 +200,7 @@
    "quote": "Each party shall indemnify, defend, and hold harmless the other party from and against third-party claims arising out of the indemnifying party's breach of this Agreement or negligence.",
    "replacement": "",
    "verdict": "compliant",
-   "reason": "Indemnification obligations are mutual for both parties.",
+   "reason": "The indemnification obligation is mutual, satisfying the playbook rule.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -216,7 +224,9 @@
     }
    ],
    "route": "meets",
-   "why_route": "Indemnification obligations are mutual for both parties."
+   "why_route": "The indemnification obligation is mutual, satisfying the playbook rule.",
+   "severity": "Serious",
+   "also": []
   },
   {
    "id": "F6",
@@ -226,7 +236,7 @@
    "quote": "All data processed under this Agreement remains the property of Customer.",
    "replacement": "",
    "verdict": "compliant",
-   "reason": "All data processed remains the property of Customer (Zycus).",
+   "reason": "Data ownership remains with Customer (Zycus), satisfying the rule.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -250,7 +260,9 @@
     }
    ],
    "route": "meets",
-   "why_route": "All data processed remains the property of Customer (Zycus)."
+   "why_route": "Data ownership remains with Customer (Zycus), satisfying the rule.",
+   "severity": "Serious",
+   "also": []
   },
   {
    "id": "F7",
@@ -260,7 +272,7 @@
    "quote": "This Agreement shall be governed by the laws of a neutral jurisdiction, being Singapore, which is the home jurisdiction of neither party.",
    "replacement": "",
    "verdict": "compliant",
-   "reason": "Governing law is set to Singapore, which is a neutral jurisdiction for both parties.",
+   "reason": "Governing law is set to a neutral jurisdiction (Singapore), which complies with the playbook.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -284,7 +296,9 @@
     }
    ],
    "route": "meets",
-   "why_route": "Governing law is set to Singapore, which is a neutral jurisdiction for both parties."
+   "why_route": "Governing law is set to a neutral jurisdiction (Singapore), which complies with the playbook.",
+   "severity": "Serious",
+   "also": []
   },
   {
    "id": "F8",
@@ -292,9 +306,9 @@
    "rule_id": null,
    "title": "Not checked against a rule",
    "quote": "All data processed under this Agreement remains the property of Customer. Vendor may use such data only to provide the services to Customer.",
-   "replacement": "",
+   "replacement": "All data processed under this Agreement remains the property of Customer. Vendor may use such data solely to provide the services to Customer and for no other purpose, and shall not sell, license, or commercially exploit such data.",
    "verdict": "no_rule",
-   "reason": "Ensures all processed data remains the property of Customer.",
+   "reason": "Ensures all processed data remains the property of Zycus and restricts Vendor's use.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -303,7 +317,9 @@
     }
    ],
    "route": "needs_call",
-   "why_route": "The agent linked this to the Data ownership rule but did not review these words under it"
+   "why_route": "The agent linked this to the Data ownership rule but did not review these words under it",
+   "severity": "Not rated by the playbook",
+   "also": []
   }
  ],
  "models": {
@@ -311,6 +327,6 @@
   "check": "groq / openai/gpt-oss-120b"
  },
  "warnings": [],
- "seconds": 18.3,
- "created": "30 Dec 2026, 15:12"
+ "seconds": 16.2,
+ "created": "30 Dec 2026, 15:27"
 }

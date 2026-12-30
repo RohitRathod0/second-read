@@ -4,6 +4,8 @@
 #   limit:      lets code re-check the model's arithmetic
 #   question:   a fact both models answer on their own before the rule is used
 #   applies_if: the answers for which the rule was written; code checks this
+#   other_side: how the same number reads when the other side's liability is limited. Our reading, never
+#               shown to a model; code uses it to explain the finding, not to decide it
 #   parts:      the separate things the rule asks for; an edit must meet every one
 #   needs_fact: a choice the playbook does not make, so the agent must ask
 liability_cap:
@@ -14,6 +16,7 @@ liability_cap:
   limit: {op: max, value: 12, units: [month]}
   question: Whose liability does this clause limit?
   applies_if: [zycus, both]
+  other_side: {op: min, value: 12, note: A low cap limits what Zycus can recover.}
 termination_notice:
   title: Termination notice
   rule: Termination for convenience requires at least 30 days' written notice.

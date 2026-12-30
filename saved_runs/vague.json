@@ -49,9 +49,9 @@
    "rule_id": "auto_renewal",
    "title": "Auto-renewal",
    "quote": "This Agreement renews automatically each year unless a party gives timely notice.",
-   "replacement": "This Agreement renews automatically each year unless a party gives at least 30 days' prior written notice of non-renewal, and such renewal shall be cancellable without penalty.",
+   "replacement": "This Agreement renews automatically each year unless a party gives at least 30 days' prior written notice of non-renewal without penalty.",
    "verdict": "unclear",
-   "reason": "The auto-renewal clause does not specify a required notice period before renewal.",
+   "reason": "The auto-renewal clause fails to specify a required notice period of at least 30 days before renewal.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -75,7 +75,9 @@
     }
    ],
    "route": "needs_call",
-   "why_route": "The contract wording or the rule is not clear enough to decide"
+   "why_route": "The contract wording or the rule is not clear enough to decide",
+   "severity": "Minor, negotiable",
+   "also": []
   },
   {
    "id": "F2",
@@ -85,7 +87,7 @@
    "quote": "Either party may terminate for convenience upon reasonable notice.",
    "replacement": "Either party may terminate for convenience upon at least 30 days' written notice.",
    "verdict": "unclear",
-   "reason": "Reasonable notice is vague and does not guarantee the required 30 days notice.",
+   "reason": "'Reasonable notice' is vague and does not guarantee the required 30 days' written notice for termination.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -109,7 +111,9 @@
     }
    ],
    "route": "needs_call",
-   "why_route": "The contract wording or the rule is not clear enough to decide"
+   "why_route": "The contract wording or the rule is not clear enough to decide",
+   "severity": "Minor, negotiable",
+   "also": []
   },
   {
    "id": "F3",
@@ -117,9 +121,9 @@
    "rule_id": "payment_terms",
    "title": "Payment terms",
    "quote": "Customer shall pay invoices promptly.",
-   "replacement": "Customer shall pay invoices within 30 days of receipt.",
+   "replacement": "Customer shall pay invoices within 30 days after receipt.",
    "verdict": "unclear",
-   "reason": "The payment terms do not specify a concrete timeframe like Net 30.",
+   "reason": "Payment terms are vague ('promptly') instead of specifying Net 30 or longer.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -143,7 +147,9 @@
     }
    ],
    "route": "needs_call",
-   "why_route": "The contract wording or the rule is not clear enough to decide"
+   "why_route": "The contract wording or the rule is not clear enough to decide",
+   "severity": "Serious",
+   "also": []
   },
   {
    "id": "F4",
@@ -151,9 +157,9 @@
    "rule_id": "liability_cap",
    "title": "Liability cap",
    "quote": "Each party's liability shall be limited to a commercially reasonable amount.",
-   "replacement": "Each party's liability shall be limited to 12 months of fees paid under the agreement.",
+   "replacement": "Each party's total liability shall be capped at the total fees paid or payable by Customer under this Agreement in the 12 months preceding the incident.",
    "verdict": "unclear",
-   "reason": "A commercially reasonable amount is vague and does not define a clear 12-month fee cap.",
+   "reason": "Limiting liability to a 'commercially reasonable amount' is vague and does not define a clear cap tied to 12 months of fees.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -177,7 +183,9 @@
     }
    ],
    "route": "needs_call",
-   "why_route": "The contract wording or the rule is not clear enough to decide"
+   "why_route": "The contract wording or the rule is not clear enough to decide",
+   "severity": "Serious",
+   "also": []
   },
   {
    "id": "F5",
@@ -185,9 +193,9 @@
    "rule_id": "indemnification",
    "title": "Indemnification",
    "quote": "The parties shall indemnify each other where appropriate.",
-   "replacement": "The parties shall mutually indemnify each other.",
+   "replacement": "Each party shall mutually defend and indemnify the other party against third-party claims.",
    "verdict": "unclear",
-   "reason": "Where appropriate is vague and does not provide clear mutual indemnification standards.",
+   "reason": "The indemnification term is vague and does not clearly establish mutual protection standards.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -211,17 +219,19 @@
     }
    ],
    "route": "needs_call",
-   "why_route": "The contract wording or the rule is not clear enough to decide"
+   "why_route": "The contract wording or the rule is not clear enough to decide",
+   "severity": "Serious",
+   "also": []
   },
   {
    "id": "F6",
    "clause_id": "5",
    "rule_id": "data_ownership",
    "title": "Data ownership",
-   "quote": "Data shall be owned by the party entitled to it.",
-   "replacement": "All data processed under the agreement remains the property of Zycus.",
+   "quote": "Data shall be owned by the party entitled to it. Vendor may retain insights.",
+   "replacement": "All data processed under the agreement remains the property of Zycus. Vendor may retain insights.",
    "verdict": "unclear",
-   "reason": "The clause fails to explicitly state that all data remains Zycus's property.",
+   "reason": "Data ownership is ambiguous and does not explicitly state that all data remains the property of Zycus.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -245,7 +255,11 @@
     }
    ],
    "route": "needs_call",
-   "why_route": "The contract wording or the rule is not clear enough to decide"
+   "why_route": "The contract wording or the rule is not clear enough to decide",
+   "severity": "Serious",
+   "also": [
+    "It fails to explicitly guarantee that all data processed remains the property of Zycus."
+   ]
   },
   {
    "id": "F7",
@@ -255,7 +269,7 @@
    "quote": "This Agreement shall be governed by the applicable law.",
    "replacement": "This Agreement shall be governed by the laws of [JURISDICTION].",
    "verdict": "unclear",
-   "reason": "The governing law is vague rather than specifying a neutral or Zycus-favorable jurisdiction.",
+   "reason": "Governing law is vague ('the applicable law') instead of naming a specific neutral or Zycus-favorable jurisdiction.",
    "checks": [
     {
      "name": "Quote is in the contract",
@@ -279,26 +293,9 @@
     }
    ],
    "route": "needs_call",
-   "why_route": "The contract wording or the rule is not clear enough to decide"
-  },
-  {
-   "id": "F8",
-   "clause_id": "5",
-   "rule_id": null,
-   "title": "Not checked against a rule",
-   "quote": "Vendor may retain insights.",
-   "replacement": "",
-   "verdict": "no_rule",
-   "reason": "It allows the vendor to retain data insights, which compromises full Zycus data ownership.",
-   "checks": [
-    {
-     "name": "Quote is in the contract",
-     "passed": true,
-     "note": "Found word for word"
-    }
-   ],
-   "route": "needs_call",
-   "why_route": "The agent linked this to the Data ownership rule but did not review these words under it"
+   "why_route": "The contract wording or the rule is not clear enough to decide",
+   "severity": "Serious",
+   "also": []
   }
  ],
  "models": {
@@ -306,6 +303,6 @@
   "check": "groq / openai/gpt-oss-120b"
  },
  "warnings": [],
- "seconds": 16.2,
- "created": "30 Dec 2026, 15:12"
+ "seconds": 20.2,
+ "created": "30 Dec 2026, 15:28"
 }
