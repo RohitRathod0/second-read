@@ -1,12 +1,14 @@
 # Second Read
 
+Live app: https://second-read-ten.vercel.app/
+
 A redlining agent that knows when to ask. It reviews a vendor's contract against the Zycus playbook, proposes exact replacement wording, and returns a Word file with real tracked changes. Anything it cannot prove goes to a person, with the reason.
 
 Built for Track B of the Zycus Product Intern assignment.
 
 ## Test it in 2 minutes
 
-1. Open the app link. To use your own computer instead, follow "Run it" below and open http://127.0.0.1:8000.
+1. Open https://second-read-ten.vercel.app/. To use your own computer instead, follow "Run it" below and open http://127.0.0.1:8000.
 2. Keep "Try the sample contract" selected and press "Review this contract". It takes about 30 seconds.
 3. Press "Accept change" on the first card.
 4. Press "Download Word file" and open it in Word. The change is there as a tracked change.
