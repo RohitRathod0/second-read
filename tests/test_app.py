@@ -41,7 +41,7 @@ def test_review_and_accept(monkeypatch, home):
     assert [m.value for m in at.metric] == ["2", "3", "4", "0"]
     at.radio(key="pick-1-F1").set_value("Accept").run()
     assert not at.exception and not at.error
-    law = next(r for r in at.radio if r.key == "pick-1-F9")
+    law = next(r for r in at.radio if r.key == "pick-1-F7")
     law.set_value("Accept").run()
     assert "brackets" in at.error[0].value
 

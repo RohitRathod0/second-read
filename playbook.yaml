@@ -2,7 +2,9 @@
 # The other fields are our additions. In a real rollout Legal would own them.
 #   authority:  suggest = agent may propose the edit itself; escalate = senior approval needed
 #   limit:      lets code re-check the model's arithmetic
-#   assumes:    what must be true for the rule to protect Zycus
+#   question:   a fact both models answer on their own before the rule is used
+#   applies_if: the answers for which the rule was written; code checks this
+#   parts:      the separate things the rule asks for; an edit must meet every one
 #   needs_fact: a choice the playbook does not make, so the agent must ask
 liability_cap:
   title: Liability cap
@@ -10,7 +12,8 @@ liability_cap:
   why: Uncapped or excessive liability exposure is a standard deal-breaker for procurement contracts.
   authority: escalate
   limit: {op: max, value: 12, units: [month]}
-  assumes: Zycus is a party whose liability is being capped (alone or mutually)
+  question: Whose liability does this clause limit?
+  applies_if: [zycus, both]
 termination_notice:
   title: Termination notice
   rule: Termination for convenience requires at least 30 days' written notice.
@@ -21,6 +24,9 @@ auto_renewal:
   title: Auto-renewal
   rule: Auto-renewal terms must include a notice period of at least 30 days before renewal, and must be cancellable without penalty.
   why: Silent auto-renewals with penalties trap the company into unwanted terms.
+  parts:
+    - Auto-renewal terms must include a notice period of at least 30 days before renewal.
+    - Auto-renewal terms must be cancellable without penalty.
   authority: suggest
   limit: {op: min, value: 30, units: [day]}
 data_ownership:
