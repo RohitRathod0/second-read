@@ -1,0 +1,47 @@
+# The rule and why fields are Zycus's playbook, word for word.
+# The other fields are our additions. In a real rollout Legal would own them.
+#   authority:  suggest = agent may propose the edit itself; escalate = senior approval needed
+#   limit:      lets code re-check the model's arithmetic
+#   assumes:    what must be true for the rule to protect Zycus
+#   needs_fact: a choice the playbook does not make, so the agent must ask
+liability_cap:
+  title: Liability cap
+  rule: Liability cap must not exceed 12 months of fees paid under the agreement.
+  why: Uncapped or excessive liability exposure is a standard deal-breaker for procurement contracts.
+  authority: escalate
+  limit: {op: max, value: 12, units: [month]}
+  assumes: Zycus is a party whose liability is being capped (alone or mutually)
+termination_notice:
+  title: Termination notice
+  rule: Termination for convenience requires at least 30 days' written notice.
+  why: Shorter notice periods don't give enough time to transition critical procurement workflows.
+  authority: suggest
+  limit: {op: min, value: 30, units: [day]}
+auto_renewal:
+  title: Auto-renewal
+  rule: Auto-renewal terms must include a notice period of at least 30 days before renewal, and must be cancellable without penalty.
+  why: Silent auto-renewals with penalties trap the company into unwanted terms.
+  authority: suggest
+  limit: {op: min, value: 30, units: [day]}
+data_ownership:
+  title: Data ownership
+  rule: "Data ownership: all data processed under the agreement remains the property of Zycus (or its customer, where applicable)."
+  why: Ambiguous data ownership clauses create downstream compliance and IP risk.
+  authority: escalate
+indemnification:
+  title: Indemnification
+  rule: Indemnification must be mutual, not one-sided.
+  why: One-sided indemnification unfairly shifts risk onto Zycus.
+  authority: escalate
+payment_terms:
+  title: Payment terms
+  rule: Payment terms should be Net 30 or longer; anything shorter needs escalation.
+  why: Shorter payment cycles create working-capital strain and are non-standard.
+  authority: escalate
+  limit: {op: min, value: 30, units: [day, net]}
+governing_law:
+  title: Governing law
+  rule: Governing law/jurisdiction should be a mutually neutral or Zycus-favorable jurisdiction, not automatically the counterparty's home jurisdiction.
+  why: Unfavorable jurisdiction increases legal cost and risk if disputes arise.
+  authority: escalate
+  needs_fact: which jurisdiction Zycus wants, because the playbook does not name one

@@ -1,0 +1,17 @@
+VENDOR SERVICES AGREEMENT
+
+This Vendor Services Agreement ("Agreement") is entered into between Northwind Vendor Solutions Pvt. Ltd. ("Vendor") and Zycus Inc. ("Customer").
+
+1. Term and Termination. This Agreement renews automatically each year unless a party gives timely notice. Either party may terminate for convenience upon reasonable notice.
+
+2. Fees and Payment. Customer shall pay invoices promptly.
+
+3. Limitation of Liability. Each party's liability shall be limited to a commercially reasonable amount.
+
+4. Indemnification. The parties shall indemnify each other where appropriate.
+
+5. Data Ownership. Data shall be owned by the party entitled to it. Vendor may retain insights.
+
+6. Governing Law. This Agreement shall be governed by the applicable law.
+
+7. General. This Agreement constitutes the entire agreement between the parties.
